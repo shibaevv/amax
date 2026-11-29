@@ -1,6 +1,7 @@
 package au.com.totemsoft.amax.model.translator;
 
 import java.nio.CharBuffer;
+import java.util.Optional;
 
 import org.springframework.stereotype.Component;
 
@@ -20,17 +21,17 @@ public class RuleEventTranslator extends AbstractEventTranslator<RuleEvent> {
 
     @Override
     public void translateTo(RuleEvent event, long sequence, CharBuffer data) {
-        info(event, sequence);
+        trace(event, sequence, Optional.of(data));
         try {
             RuleEvent source = RuleEvent.fromString(new String(data.array()));
-            info(source, sequence);
+            trace(source, sequence, Optional.empty());
             BeanUtils.copyProperties(source, event);
             final Long ruleId = source.getId();
             if (ruleId > 0L) {
                 source = ruleEventDao.findById(ruleId);
                 BeanUtils.copyProperties(source, event, RuleEvent.IGNORE);
             }
-            event.setSequence(sequence);
+            info(event, sequence, Optional.empty());
         } catch (Exception e) {
             throw new IllegalArgumentException(e);
         }

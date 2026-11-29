@@ -44,6 +44,7 @@ import lombok.experimental.SuperBuilder;
 @JsonInclude(Include.NON_NULL)
 public class RuleEvent extends AbstractEvent<Long> {
 
+    /** ignore @Transient transient properties */
     public static final String[] IGNORE = ArrayUtils.addAll(AbstractEvent.IGNORE,
         "exposureKey");
 
@@ -76,24 +77,16 @@ public class RuleEvent extends AbstractEvent<Long> {
     @Transient
     private ExposureKeyEvent exposureKey;
 
-    @SuppressWarnings("unchecked")
     public Collection<RuleInputEvent> inputs(final boolean generated) {
-        return inputs == null ? Collections.emptyList() : CollectionUtils.select(inputs, new Predicate() {
-            public boolean evaluate(Object o) {
-                final int type = ((RuleInputEvent) o).getOutputType();
-                return RuleInputTypeEnum.isInput(type) || (generated && RuleInputTypeEnum.isInputGenerated(type));
-            }
-        });
+        return inputs == null ? Collections.emptyList() : CollectionUtils.select(inputs, event ->
+            event.isInput() || (generated && event.isInputGenerated())
+        );
     }
 
-    @SuppressWarnings("unchecked")
     public Collection<RuleInputEvent> outputs(final boolean generated) {
-        return inputs == null ? Collections.emptyList() : CollectionUtils.select(inputs, new Predicate() {
-            public boolean evaluate(Object o) {
-                final int type = ((RuleInputEvent) o).getOutputType();
-                return RuleInputTypeEnum.isOutput(type) || (generated && RuleInputTypeEnum.isOutputGenerated(type));
-            }
-        });
+        return inputs == null ? Collections.emptyList() : CollectionUtils.select(inputs, event ->
+            event.isOutput() || (generated && event.isOutputGenerated())
+        );
     }
 
     /**

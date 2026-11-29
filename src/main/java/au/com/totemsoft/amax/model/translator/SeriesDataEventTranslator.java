@@ -1,6 +1,7 @@
 package au.com.totemsoft.amax.model.translator;
 
 import java.nio.CharBuffer;
+import java.util.Optional;
 
 import org.springframework.stereotype.Component;
 
@@ -21,6 +22,7 @@ public class SeriesDataEventTranslator extends AbstractEventTranslator<SeriesDat
 
     @Override
     public void translateTo(SeriesDataEvent event, long sequence, CharBuffer data) {
+        trace(event, sequence, Optional.of(data));
         try {
             SeriesDataEvent source = SeriesDataEvent.fromString(new String(data.array()));
             BeanUtils.copyProperties(source, event);
@@ -30,7 +32,7 @@ public class SeriesDataEventTranslator extends AbstractEventTranslator<SeriesDat
                 source = seriesDataEventDao.findByNaturalId(exposureKeyId, context);
                 BeanUtils.copyProperties(source, event, SeriesDataEvent.IGNORE);
             }
-            event.setSequence(sequence);
+            info(event, sequence, Optional.empty());
         } catch (Exception e) {
             throw new IllegalArgumentException(e);
         }

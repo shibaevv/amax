@@ -40,14 +40,14 @@ public class ExposureKeyProcessor extends AbstractProcessor<ExposureKeyEvent> {
         final Long exposureKeyId = event.getId();
         // constant
         if (exposureKeyId == null) {
-            info(event, sequence, endOfBatch);
+            trace(event, sequence, endOfBatch);
             //batchStore.put(ruleId, new LongCharBufferPair(exposureKeyId, RuleEvent.toCharBuffer(new RuleEvent(ruleId, event))));
             return;
         }
         //
         // feed event back to rule processor (has to wrap it as RuleEvent)
         if (event.getSeriesData() == null) {
-            info(event, sequence, endOfBatch);
+            trace(event, sequence, endOfBatch);
             batchStore.put(ruleId, new LongCharBufferPair(exposureKeyId,
                 RuleEvent.toCharBuffer(
                     RuleEvent.builder().id(ruleId).exposureKey(event).build()

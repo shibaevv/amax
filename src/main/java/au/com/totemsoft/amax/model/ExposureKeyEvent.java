@@ -44,8 +44,9 @@ import lombok.experimental.SuperBuilder;
 @JsonInclude(Include.NON_NULL)
 public class ExposureKeyEvent extends AbstractEvent<Long> {
 
+    /** ignore @Transient transient properties */
     public static final String[] IGNORE = ArrayUtils.addAll(AbstractEvent.IGNORE,
-        "inputType", "seriesData", "children"); // transient properties
+        "inputType", "seriesData", "children");
 
     private static HttpMessageConverter<ExposureKeyEvent> converter;
     public static void setConverter(HttpMessageConverter<ExposureKeyEvent> converter) {

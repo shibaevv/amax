@@ -31,7 +31,7 @@ public class SeriesDataProcessor extends AbstractProcessor<SeriesDataEvent> {
         final Long exposureKeyId = event.getExposureKeyId();
         // non-empty object
         if (event.getId() != null && event.getId() > 0L) {
-            info(event, sequence, endOfBatch);
+            trace(event, sequence, endOfBatch);
             //
             // feed event back to exposureKey processor (has to wrap it as ExposureKeyEvent)
             ExposureKeyEvent wrapper = ExposureKeyEvent.builder()

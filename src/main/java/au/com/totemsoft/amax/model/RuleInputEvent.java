@@ -38,8 +38,9 @@ import lombok.experimental.SuperBuilder;
 @JsonInclude(Include.NON_NULL)
 public class RuleInputEvent extends AbstractEvent<Long> {
 
+    /** ignore @Transient transient properties */
     public static final String[] IGNORE = ArrayUtils.addAll(AbstractEvent.IGNORE,
-        "ruleId");
+        "");
 
     private static HttpMessageConverter<RuleInputEvent> converter;
     public static void setConverter(HttpMessageConverter<RuleInputEvent> converter) {
@@ -57,7 +58,7 @@ public class RuleInputEvent extends AbstractEvent<Long> {
     @JsonProperty private String name;
 
     @Column(name = "rule_id")
-    @JsonIgnore private long ruleId;
+    @JsonProperty private long ruleId;
 
     @Column(name = "key_id", nullable = true)
     @JsonProperty private Long exposureKeyId;
@@ -70,7 +71,7 @@ public class RuleInputEvent extends AbstractEvent<Long> {
 
     @Transient
     public boolean isInput() {
-        return RuleInputTypeEnum.isInput(outputType) || RuleInputTypeEnum.isInputGenerated(outputType);
+        return RuleInputTypeEnum.isInput(outputType);
     }
     @Transient
     public boolean isInputGenerated() {
@@ -78,7 +79,7 @@ public class RuleInputEvent extends AbstractEvent<Long> {
     }
     @Transient
     public boolean isOutput() {
-        return RuleInputTypeEnum.isOutput(outputType) || RuleInputTypeEnum.isOutputGenerated(outputType);
+        return RuleInputTypeEnum.isOutput(outputType);
     }
     @Transient
     public boolean isOutputGenerated() {

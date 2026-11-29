@@ -28,7 +28,6 @@ import au.com.totemsoft.amax.model.TagGroupEnum;
 import au.com.totemsoft.amax.tool.BeanUtils;
 import lombok.extern.log4j.Log4j2;
 
-
 @Component
 @Log4j2
 public class EvaluateService {
@@ -72,6 +71,8 @@ public class EvaluateService {
         //
         Collection<RuleInputEvent> inputs = event.inputs(false);
         Collection<RuleInputEvent> outputs = event.outputs(false);
+        log.trace("evaluation inputs: {}", inputs);
+        log.trace("evaluation outputs: {}", outputs);
         for (RuleInputEvent output : outputs) {
             final Long outputExposureKeyId = output.getExposureKeyId();
             // TODO: can be null ???
@@ -102,7 +103,7 @@ public class EvaluateService {
                     .build();
                 outputEk.setSeriesData(outputSd);
             }
-            Map<String, Object> parameters = new LinkedHashMap<>();
+            final Map<String, Object> parameters = new LinkedHashMap<>();
             // find matching input(s)
             for (Iterator<RuleInputEvent> iter = inputs.iterator(); iter.hasNext(); ) {
                 final RuleInputEvent input = iter.next();
@@ -131,7 +132,8 @@ public class EvaluateService {
                 }
             }
             //
-            Object values = expressionUtils.evaluate(context, expression, parameters, Object.class);
+            log.info("evaluation parameters: {}", parameters);
+            final Object values = expressionUtils.evaluate(context, expression, parameters, Object.class);
             BigDecimal newExposure = null;
             if (values == null) {
                 //throw new ServiceException
@@ -139,6 +141,7 @@ public class EvaluateService {
             }
             else if (values instanceof BigDecimal) {
                 newExposure = (BigDecimal) values;
+                log.info("Evaluation return: {}", newExposure);
             }
             else if (values instanceof SeriesDataEvent) {
                 SeriesDataEvent sd = (SeriesDataEvent) values;

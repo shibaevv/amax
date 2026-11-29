@@ -2,6 +2,7 @@ package au.com.totemsoft.amax.model.translator;
 
 import java.nio.CharBuffer;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -27,23 +28,24 @@ public class ExposureKeyEventTranslator extends AbstractEventTranslator<Exposure
 
     @Override
     public void translateTo(ExposureKeyEvent event, long sequence, CharBuffer data) {
+        trace(event, sequence, Optional.of(data));
         if (data == null) {
             return;
         }
         try {
             ExposureKeyEvent source = ExposureKeyEvent.fromString(new String(data.array()));
             BeanUtils.copyProperties(source, event);
+            trace(event, sequence, Optional.empty());
             Long exposureKeyId = source.getId();
             // ExposureKeyEvent not already loaded
             boolean load = source.getSeriesData() == null;
             if (load && exposureKeyId != null && exposureKeyId > 0L) {
                 source = exposureKeyEventDao.findById(exposureKeyId);
-                BeanUtils.copyProperties(source, event, ExposureKeyEvent.IGNORE); // ignore @Transient
+                BeanUtils.copyProperties(source, event, ExposureKeyEvent.IGNORE);
                 // check for wildcard
                 // TODO: improve ExposureKeyEvent.children ???
                 if (event.isWildcard()) {
                     final Context context = event.getContext();
-                    final Long ruleId = event.getRuleId();
                     final Integer inputType = event.getInputType();
                     // pre-load caches
                     // TODO: RefData [] and [?], eg W2=BANK.MSG.DERIVATIVES.[MSG_MKT_REGION__DIVISION__DRVS].EQU.MARKET.WEIGHTED_MARKET.P/V.[?]
@@ -56,12 +58,11 @@ public class ExposureKeyEventTranslator extends AbstractEventTranslator<Exposure
                         }
                         SeriesDataEvent sd = seriesDataEventDao.findByNaturalId(ek.getId(), context);
                         ek.setSeriesData(sd);
-                        ek.setSequence(sequence);
                     }
                     event.setChildren(eks);
                 }
             }
-            event.setSequence(sequence);
+            info(event, sequence, Optional.empty());
         } catch (Exception e) {
             throw new IllegalArgumentException(e);
         }

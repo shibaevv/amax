@@ -7,22 +7,23 @@ BEGIN TRANSACTION;
 INSERT INTO series_data_key
   (key_name, key_title, key_type, input_type, output_key_id, currency_code)
 SELECT * FROM (VALUES
-  ('R_01', 'Raw Key 01', 'R', null, null, 'AUD'),
-  ('R_02', 'Raw Key 02', 'R', null, null, 'AUD'),
-  ('A_01', 'Agg Key 01', 'A', null, null, 'AUD')
+  ('I1', 'Raw Key 01', 'R', null, null, 'AUD'),
+  ('I2', 'Raw Key 02', 'R', null, null, 'AUD'),
+  ('O1', 'Agg Key 01', 'A', null, null, 'AUD')
 ) WHERE NOT EXISTS (SELECT 1 FROM series_data_key);
 
 INSERT INTO amax_rule
   (expression)
 SELECT * FROM (VALUES
-  ('#SUM( #I1, #I2 )')
+  ('#sum( #I1, #I2 )')
 ) WHERE NOT EXISTS (SELECT 1 FROM amax_rule);
 
 INSERT INTO amax_rule_input
   (name, rule_id, key_id, output_key_id, output_type)
 SELECT * FROM (VALUES
-  ('I1', 1, 1, 3, 2),
-  ('I2', 1, 2, 3, 2)
+  ('I1 name', 1, 1, 3, 1),
+  ('I2 name', 1, 2, 3, 1),
+  ('O1 name', 1, 3, 3, 2)
 ) WHERE NOT EXISTS (SELECT 1 FROM amax_rule_input);
 
 INSERT INTO series_data

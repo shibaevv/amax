@@ -5,7 +5,6 @@ import java.math.BigDecimal;
 import java.util.Map;
 import java.util.Map.Entry;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.expression.BeanResolver;
 import org.springframework.expression.EvaluationContext;
 import org.springframework.expression.EvaluationException;
@@ -18,13 +17,15 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import au.com.totemsoft.amax.model.Pair;
+import lombok.RequiredArgsConstructor;
 
 @Component
 @Transactional(propagation = Propagation.NOT_SUPPORTED, readOnly = true)
+@RequiredArgsConstructor
 public class ExpressionUtils {
 
     // to get access to any spring bean (that provides some calculation functions)
-    @Autowired private BeanResolver beanResolver;
+    private final BeanResolver beanResolver;
 
     /** expressionParser */
     private final ExpressionParser expressionParser = new SpelExpressionParser();

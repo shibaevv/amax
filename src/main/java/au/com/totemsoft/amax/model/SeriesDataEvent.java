@@ -41,8 +41,9 @@ import lombok.experimental.SuperBuilder;
 @JsonInclude(Include.NON_NULL)
 public class SeriesDataEvent extends AbstractEvent<Long> {
 
+    /** ignore @Transient transient properties */
     public static final String[] IGNORE = ArrayUtils.addAll(AbstractEvent.IGNORE,
-        "date");  // transient properties (from context)
+        "date");
 
     private static HttpMessageConverter<SeriesDataEvent> converter;
     public static void setConverter(HttpMessageConverter<SeriesDataEvent> converter) {
