@@ -8,11 +8,11 @@ create table if not exists currency (
   primary key (currency_code)
 );
 
-create table if not exists amax_rule_input_type (
-  type_id int not null,
-  type_code varchar(32) not null,
-  type_title varchar(255) not null,
-  primary key (type_id)
+create table if not exists amax_rule_param_type (
+  param_type_id int not null,
+  param_type_code varchar(32) not null,
+  param_type_title varchar(255) not null,
+  primary key (param_type_id)
 );
 
 create table if not exists series_data_key (
@@ -58,10 +58,10 @@ create table if not exists amax_rule_input (
   rule_id bigint,
   key_id bigint,
   output_key_id bigint,
-  output_type int not null,
+  param_type_id int not null,
   constraint amax_rule_input_fk1 foreign key (rule_id) references amax_rule (id),
   constraint amax_rule_input_fk2 foreign key (key_id) references series_data_key (key_id),
   constraint amax_rule_input_fk3 foreign key (output_key_id) references series_data_key (key_id),
-  constraint amax_rule_input_fk4 foreign key (output_type) references amax_rule_input_type (type_id),
+  constraint amax_rule_input_fk4 foreign key (param_type_id) references amax_rule_param_type (param_type_id),
   primary key (id)
 );

@@ -21,7 +21,7 @@ public class RuleEventTranslator extends AbstractEventTranslator<RuleEvent> {
 
     @Override
     public void translateTo(RuleEvent event, long sequence, CharBuffer data) {
-        trace(event, sequence, Optional.of(data));
+        debug(event, sequence, Optional.of(data));
         try {
             RuleEvent source = RuleEvent.fromString(new String(data.array()));
             trace(source, sequence, Optional.empty());

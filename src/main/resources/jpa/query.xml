@@ -34,7 +34,7 @@
             result-class="au.com.totemsoft.amax.model.ExposureKeyEvent">
         <query>
             SELECT ek.*,
-                ri.name, ri.output_type, ri.output_key_id
+                ri.name, ri.param_type_id, ri.output_key_id
             FROM series_data_key ek, amax_rule_input ri
             WHERE ri.rule_id = :ruleId
                 AND ek.key_id = ri.key_id

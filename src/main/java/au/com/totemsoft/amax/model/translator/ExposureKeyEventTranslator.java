@@ -28,7 +28,7 @@ public class ExposureKeyEventTranslator extends AbstractEventTranslator<Exposure
 
     @Override
     public void translateTo(ExposureKeyEvent event, long sequence, CharBuffer data) {
-        trace(event, sequence, Optional.of(data));
+        debug(event, sequence, Optional.of(data));
         if (data == null) {
             return;
         }

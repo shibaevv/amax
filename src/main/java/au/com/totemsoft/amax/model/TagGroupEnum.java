@@ -1,6 +1,10 @@
 package au.com.totemsoft.amax.model;
 
-/** TagGroupEnum - database copy */
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+
+@Getter
+@RequiredArgsConstructor
 public enum TagGroupEnum {
     NONE(null),
     ENTITY("Entity"),
@@ -12,19 +16,19 @@ public enum TagGroupEnum {
     RISK_CATEGORY("Risk Category"),
     MOVE_TYPE("Move Type"),
     MOVE("Move");
+
+    public static final String WILDCARD_TAG = "[ALL]";
+    public static final String WILDCARD_TAG_REPLACE = "[?]";
+
     private final String name;
-    private TagGroupEnum(String name) {
-        this.name = name;
-    }
+
     public int getId() {
         return ordinal();
     }
     public Long getLongId() {
         return new Long(ordinal());
     }
-    public String getName() {
-        return name;
-    }
+
     public boolean isEntity() {
         return getId() == ENTITY.ordinal();
     }
@@ -40,4 +44,5 @@ public enum TagGroupEnum {
         }
         return null;
     }
+
 }

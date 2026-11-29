@@ -11,11 +11,11 @@ import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.ArrayUtils;
 import org.springframework.stereotype.Component;
 
-import au.com.totemsoft.amax.IBase;
 import au.com.totemsoft.amax.ServiceException;
 import au.com.totemsoft.amax.model.ExposureKeyEvent;
 import au.com.totemsoft.amax.model.ExposureKeyEvent.ExposureKeyEventComparator;
 import au.com.totemsoft.amax.model.SeriesDataEvent;
+import au.com.totemsoft.amax.model.TagGroupEnum;
 
 @Component
 public class TemplateContext {
@@ -253,12 +253,12 @@ public class TemplateContext {
             if (ek.isWildcard()) {
                 int idx = 0;
                 for (String tagName : ek.tagNames()) {
-                    if (IBase.WILDCARD_TAG.equals(tagName)) {
+                    if (TagGroupEnum.WILDCARD_TAG.equals(tagName)) {
                         return idx;
                     }
                     idx++;
                 }
-                throw new ServiceException("No wildcard " + IBase.WILDCARD_TAG + " found in " + ek);
+                throw new ServiceException("No wildcard " + TagGroupEnum.WILDCARD_TAG + " found in " + ek);
             }
         }
         throw new ServiceException("No wildcard found in " + Arrays.asList(eks));

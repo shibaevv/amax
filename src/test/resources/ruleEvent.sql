@@ -15,11 +15,11 @@ SELECT * FROM (VALUES
 INSERT INTO amax_rule
   (expression)
 SELECT * FROM (VALUES
-  ('#sum( #I1, #I2 )')
+  ('#SUM( #I1, #I2 )')
 ) WHERE NOT EXISTS (SELECT 1 FROM amax_rule);
 
 INSERT INTO amax_rule_input
-  (name, rule_id, key_id, output_key_id, output_type)
+  (name, rule_id, key_id, output_key_id, param_type_id)
 SELECT * FROM (VALUES
   ('I1 name', 1, 1, 3, 1),
   ('I2 name', 1, 2, 3, 1),

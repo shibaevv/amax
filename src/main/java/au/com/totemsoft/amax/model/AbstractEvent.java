@@ -1,21 +1,19 @@
 package au.com.totemsoft.amax.model;
 
-import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.annotation.JsonInclude.Include;
+public interface AbstractEvent<T> {
 
-import au.com.totemsoft.amax.IBase;
-import lombok.AccessLevel;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-import lombok.experimental.SuperBuilder;
+//    /** SEPARATOR */
+//    String SEPARATOR = "|";
+//    String SEPARATOR_REGEX = "\\|";
+//
+//    String WILDCARD = "{*}";
+//    String WILDCARD_REGEX = ".+";
+//
+//    /** represents any character sequence */
+//    String LUCENE_WILDCARD = "*";
+//    /** represents a single character */
+//    String LUCENE_WILDCARD_1 = "?";
 
-@Data
-@NoArgsConstructor(access = AccessLevel.PROTECTED)
-@SuperBuilder
-@JsonInclude(Include.NON_NULL)
-public abstract class AbstractEvent<T> implements IBase<T> {
-
-    /** ignore @Transient transient properties */
-    protected static final String[] IGNORE = {"context", "ruleId"};
+    T getId();
 
 }

@@ -1,23 +1,9 @@
 package au.com.totemsoft.amax.expression;
 
-import au.com.totemsoft.amax.IBase;
+public interface IAnalytics {
 
-public interface IAnalytics extends IBase<Long>/*, IDomain*/ {
-
-    String[] IGNORE = new String[] {
-        IBase.ID,
-    };
-
-    /**
-     * 
-     * @return
-     */
     String getName();
 
-    /**
-     * 
-     * @return
-     */
     int getPriority();
 
     /**

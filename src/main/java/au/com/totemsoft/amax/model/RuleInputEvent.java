@@ -15,32 +15,32 @@ import org.apache.commons.lang3.ArrayUtils;
 import org.springframework.http.MediaType;
 import org.springframework.http.converter.HttpMessageConverter;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import au.com.totemsoft.amax.tool.TextHttpInputMessage;
 import au.com.totemsoft.amax.tool.TextHttpOutputMessage;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
-import lombok.experimental.SuperBuilder;
 
 @Data
 @EqualsAndHashCode(onlyExplicitlyIncluded = true, callSuper = false)
 @ToString
 @NoArgsConstructor
-@SuperBuilder
+@AllArgsConstructor
+@Builder
 @Entity
 @Table(name = "amax_rule_input")
 @JsonInclude(Include.NON_NULL)
-public class RuleInputEvent extends AbstractEvent<Long> {
+public class RuleInputEvent implements AbstractEvent<Long> {
 
     /** ignore @Transient transient properties */
-    public static final String[] IGNORE = ArrayUtils.addAll(AbstractEvent.IGNORE,
-        "");
+    public static final String[] IGNORE = {"context"};
 
     private static HttpMessageConverter<RuleInputEvent> converter;
     public static void setConverter(HttpMessageConverter<RuleInputEvent> converter) {
@@ -55,35 +55,40 @@ public class RuleInputEvent extends AbstractEvent<Long> {
     private Long id;
 
     @Column(name = "name")
-    @JsonProperty private String name;
+    @JsonProperty
+    private String name;
 
     @Column(name = "rule_id")
-    @JsonProperty private long ruleId;
+    @JsonProperty
+    private long ruleId;
 
     @Column(name = "key_id", nullable = true)
-    @JsonProperty private Long exposureKeyId;
+    @JsonProperty
+    private Long exposureKeyId;
 
     @Column(name = "output_key_id", nullable = true)
-    @JsonProperty private Long outputExposureKeyId;
+    @JsonProperty
+    private Long outputExposureKeyId;
 
-    @Column(name="output_type")
-    @JsonProperty private int outputType;
+    @Column(name="param_type_id")
+    @JsonProperty
+    private int paramType;
 
     @Transient
     public boolean isInput() {
-        return RuleInputTypeEnum.isInput(outputType);
+        return RuleParamTypeEnum.isInput(paramType);
     }
     @Transient
     public boolean isInputGenerated() {
-        return RuleInputTypeEnum.isInputGenerated(outputType);
+        return RuleParamTypeEnum.isInputGenerated(paramType);
     }
     @Transient
     public boolean isOutput() {
-        return RuleInputTypeEnum.isOutput(outputType);
+        return RuleParamTypeEnum.isOutput(paramType);
     }
     @Transient
     public boolean isOutputGenerated() {
-        return RuleInputTypeEnum.isOutputGenerated(outputType);
+        return RuleParamTypeEnum.isOutputGenerated(paramType);
     }
 
     /**

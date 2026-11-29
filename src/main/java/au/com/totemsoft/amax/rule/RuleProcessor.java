@@ -78,7 +78,7 @@ public class RuleProcessor extends AbstractProcessor<RuleEvent> /*implements Lif
                 .ruleId(ruleId)
                 .context(context)
                 .build();
-            ek.setInputType(item.getOutputType());
+            ek.setInputType(item.getParamType());
             exposureKeys[i++] = ExposureKeyEvent.toCharBuffer(ek);
         }
         exposureKeyProducer.onData(exposureKeys);

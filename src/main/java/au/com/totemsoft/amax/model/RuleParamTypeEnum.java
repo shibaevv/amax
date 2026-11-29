@@ -1,6 +1,11 @@
 package au.com.totemsoft.amax.model;
 
-public enum RuleInputTypeEnum {
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+
+@Getter
+@RequiredArgsConstructor
+public enum RuleParamTypeEnum {
 
     RULE_INPUT(1, "IN", "Rule Input"),
     RULE_OUTPUT(2, "OUT", "Rule Output"),
@@ -9,41 +14,8 @@ public enum RuleInputTypeEnum {
     ;
 
     private final int type;
-
     private final String code;
-
     private final String description;
-
-    /**
-     * @param type
-     * @param description
-     */
-    private RuleInputTypeEnum(int type, String code, String description) {
-        this.type = type;
-        this.code = code;
-        this.description = description;
-    }
-
-    /**
-     * @return the type
-     */
-    public int getType() {
-        return type;
-    }
-
-    /**
-     * @return the code
-     */
-    public String getCode() {
-        return code;
-    }
-
-    /**
-     * @return the description
-     */
-    public String getDescription() {
-        return description;
-    }
 
     /**
      * Helper method(s)
@@ -62,8 +34,8 @@ public enum RuleInputTypeEnum {
         return RULE_GENERATED_OUTPUT.type == type;
     }
 
-    public static RuleInputTypeEnum valueOf(int type) {
-        for (RuleInputTypeEnum item : values()) {
+    public static RuleParamTypeEnum valueOf(int type) {
+        for (RuleParamTypeEnum item : values()) {
             if (item.type == type) {
                 return item;
             }

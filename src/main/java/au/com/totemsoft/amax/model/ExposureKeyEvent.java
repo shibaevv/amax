@@ -14,7 +14,6 @@ import javax.persistence.Id;
 import javax.persistence.Table;
 import javax.persistence.Transient;
 
-import org.apache.commons.lang3.ArrayUtils;
 import org.hibernate.annotations.NaturalId;
 import org.springframework.http.MediaType;
 import org.springframework.http.converter.HttpMessageConverter;
@@ -24,29 +23,33 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
-import au.com.totemsoft.amax.IExposureKey;
 import au.com.totemsoft.amax.tool.BeanUtils;
 import au.com.totemsoft.amax.tool.TextHttpInputMessage;
 import au.com.totemsoft.amax.tool.TextHttpOutputMessage;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
-import lombok.experimental.SuperBuilder;
 
 @Data
 @EqualsAndHashCode(onlyExplicitlyIncluded = true, callSuper = false)
 @ToString
 @NoArgsConstructor
-@SuperBuilder
+@AllArgsConstructor
+@Builder
 @Entity
 @Table(name = "series_data_key")
 @JsonInclude(Include.NON_NULL)
-public class ExposureKeyEvent extends AbstractEvent<Long> {
+public class ExposureKeyEvent implements AbstractEvent<Long> {
 
     /** ignore @Transient transient properties */
-    public static final String[] IGNORE = ArrayUtils.addAll(AbstractEvent.IGNORE,
-        "inputType", "seriesData", "children");
+    public static final String[] IGNORE = {"context", "ruleId", "inputType", "exclude", "seriesData", "children"};
+
+    private static final String SEPARATOR = ".";
+    private static final String SEPARATOR_REGEX = "\\.";
+    //private static final String PATTERN = "{1}.{2}.{3}.{4}.{5}.{6}.{7}.{8}.{9}";
 
     private static HttpMessageConverter<ExposureKeyEvent> converter;
     public static void setConverter(HttpMessageConverter<ExposureKeyEvent> converter) {
@@ -85,7 +88,7 @@ public class ExposureKeyEvent extends AbstractEvent<Long> {
 
     @JsonProperty
     @Transient
-    private long ruleId;
+    private Long ruleId;
 
     // transient
     @JsonIgnore
@@ -114,11 +117,11 @@ public class ExposureKeyEvent extends AbstractEvent<Long> {
     }
 
     public String entityName() {
-        return name.substring(0, name.indexOf(IExposureKey.SEPARATOR));
+        return name.substring(0, name.indexOf(SEPARATOR));
     }
 
     public String[] tagNames() {
-        return name.split(IExposureKey.SEPARATOR_REGEX);
+        return name.split(SEPARATOR_REGEX);
     }
 
     public boolean containTag(int idx, String tag) {
@@ -127,19 +130,19 @@ public class ExposureKeyEvent extends AbstractEvent<Long> {
 
     @Transient
     public boolean isInput() {
-        return RuleInputTypeEnum.isInput(inputType) || RuleInputTypeEnum.isInputGenerated(inputType);
+        return RuleParamTypeEnum.isInput(inputType) || RuleParamTypeEnum.isInputGenerated(inputType);
     }
     @Transient
     public boolean isInputGenerated() {
-        return RuleInputTypeEnum.isInputGenerated(inputType);
+        return RuleParamTypeEnum.isInputGenerated(inputType);
     }
     @Transient
     public boolean isOutput() {
-        return RuleInputTypeEnum.isOutput(inputType) || RuleInputTypeEnum.isOutputGenerated(inputType);
+        return RuleParamTypeEnum.isOutput(inputType) || RuleParamTypeEnum.isOutputGenerated(inputType);
     }
     @Transient
     public boolean isOutputGenerated() {
-        return RuleInputTypeEnum.isOutputGenerated(inputType);
+        return RuleParamTypeEnum.isOutputGenerated(inputType);
     }
 
     /**

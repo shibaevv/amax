@@ -14,7 +14,6 @@ import javax.persistence.Id;
 import javax.persistence.Table;
 import javax.persistence.Transient;
 
-import org.apache.commons.lang3.ArrayUtils;
 import org.springframework.http.MediaType;
 import org.springframework.http.converter.HttpMessageConverter;
 
@@ -25,25 +24,26 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import au.com.totemsoft.amax.tool.BeanUtils;
 import au.com.totemsoft.amax.tool.TextHttpInputMessage;
 import au.com.totemsoft.amax.tool.TextHttpOutputMessage;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
-import lombok.experimental.SuperBuilder;
 
 @Data
 @EqualsAndHashCode(onlyExplicitlyIncluded = true, callSuper = false)
 @ToString
 @NoArgsConstructor
-@SuperBuilder
+@AllArgsConstructor
+@Builder
 @Entity
 @Table(name = "series_data")
 @JsonInclude(Include.NON_NULL)
-public class SeriesDataEvent extends AbstractEvent<Long> {
+public class SeriesDataEvent implements AbstractEvent<Long> {
 
     /** ignore @Transient transient properties */
-    public static final String[] IGNORE = ArrayUtils.addAll(AbstractEvent.IGNORE,
-        "date");
+    public static final String[] IGNORE = {"context", "ruleId"};
 
     private static HttpMessageConverter<SeriesDataEvent> converter;
     public static void setConverter(HttpMessageConverter<SeriesDataEvent> converter) {
@@ -74,7 +74,7 @@ public class SeriesDataEvent extends AbstractEvent<Long> {
 
     @JsonProperty
     @Transient
-    private long ruleId;
+    private Long ruleId;
 
     @JsonProperty
     @Transient

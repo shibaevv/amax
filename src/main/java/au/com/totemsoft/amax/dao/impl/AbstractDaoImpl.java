@@ -7,8 +7,8 @@ import javax.persistence.PersistenceContext;
 
 import org.apache.commons.lang3.StringUtils;
 
-import au.com.totemsoft.amax.IBase;
 import au.com.totemsoft.amax.dao.AbstractDao;
+import au.com.totemsoft.amax.model.TagGroupEnum;
 import lombok.extern.log4j.Log4j2;
 
 /**
@@ -17,6 +17,9 @@ import lombok.extern.log4j.Log4j2;
 //@Transactional(propagation = Propagation.REQUIRED, readOnly = true)
 @Log4j2
 public abstract class AbstractDaoImpl<T> implements AbstractDao<T> {
+
+    private final String WILDCARD_SQL = "%";
+    private final String WILDCARD_SQL_PRESERVE = "[" + WILDCARD_SQL + "]";
 
     private final Class<T> persistentClass;
 
@@ -52,14 +55,14 @@ public abstract class AbstractDaoImpl<T> implements AbstractDao<T> {
      */
     protected String updateWildcard(String name) {
         // just to be safe
-        if (!StringUtils.contains(name, IBase.WILDCARD_TAG)) {
+        if (!StringUtils.contains(name, TagGroupEnum.WILDCARD_TAG)) {
             return null;
         }
         // encode '%' character() for sql like criteria
-        if (StringUtils.contains(name, IBase.WILDCARD_SQL)) {
-            name = name.replace(IBase.WILDCARD_SQL, IBase.WILDCARD_SQL_PRESERVE);
+        if (StringUtils.contains(name, WILDCARD_SQL)) {
+            name = name.replace(WILDCARD_SQL, WILDCARD_SQL_PRESERVE);
         }
-        name = name.replace(IBase.WILDCARD_TAG, IBase.WILDCARD_SQL);
+        name = name.replace(TagGroupEnum.WILDCARD_TAG, WILDCARD_SQL);
         return name;
     }
 

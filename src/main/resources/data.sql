@@ -12,13 +12,13 @@ SELECT * FROM (VALUES
   ('AUD', 'Australian Dollar', 'Y')
 ) WHERE NOT EXISTS (SELECT 1 FROM currency);
 
-INSERT INTO amax_rule_input_type
-  (type_id, type_code, type_title)
+INSERT INTO amax_rule_param_type
+  (param_type_id, param_type_code, param_type_title)
 SELECT * FROM (VALUES
   ( 1, 'IN',    'Rule Input'),
   ( 2, 'OUT',   'Rule Output'),
   (10, 'G_IN',  'Rule Generated Input'),
   (20, 'G_OUT', 'Rule Generated Output')
-) WHERE NOT EXISTS (SELECT 1 FROM amax_rule_input_type);
+) WHERE NOT EXISTS (SELECT 1 FROM amax_rule_param_type);
 
 COMMIT;

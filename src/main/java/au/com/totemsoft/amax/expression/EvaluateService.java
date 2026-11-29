@@ -17,7 +17,6 @@ import org.springframework.expression.TypeConverter;
 import org.springframework.expression.spel.support.StandardEvaluationContext;
 import org.springframework.stereotype.Component;
 
-import au.com.totemsoft.amax.IBase;
 import au.com.totemsoft.amax.ServiceException;
 import au.com.totemsoft.amax.model.AbstractEvent;
 import au.com.totemsoft.amax.model.ExposureKeyEvent;
@@ -89,16 +88,15 @@ public class EvaluateService {
                 }
             }
             if (outputEk == null) {
-                //log.error
                 throw new ServiceException("FIXME: No output exposure key found for " + output);
-                //continue;
             }
             //log(outputEk);
             SeriesDataEvent outputSd = outputEk.getSeriesData();
             if (outputSd == null) {
-                log.debug("No data found for " + outputEk + ", creating new one ..");
+                log.debug("No data found for {}, creating new one ..", outputEk);
                 outputSd = SeriesDataEvent.builder()
                     .exposureKeyId(outputExposureKeyId)
+                    .currency(outputEk.getCurrency())
                     .context(outputEk.getContext())
                     .build();
                 outputEk.setSeriesData(outputSd);
@@ -136,7 +134,6 @@ public class EvaluateService {
             final Object values = expressionUtils.evaluate(context, expression, parameters, Object.class);
             BigDecimal newExposure = null;
             if (values == null) {
-                //throw new ServiceException
                 log.warn("Evaluation return: [null]");
             }
             else if (values instanceof BigDecimal) {
@@ -155,7 +152,8 @@ public class EvaluateService {
                 for (ExposureKeyEvent ekValue : ekValues) {
                     SeriesDataEvent sd = ekValue.getSeriesData();
                     newExposure = sd.getExposure();
-                    break; // TODO: 
+                    log.warn("TODO: ExposureKeyEvent[]");
+                    break; // TODO:
                 }
             }
             else {
@@ -174,7 +172,7 @@ public class EvaluateService {
             //
             // TODO: store outputSd
             //
-            System.out.println("TODO: store outputSd");
+            log.warn("TODO: store outputSd");
         }
         log.info(".. evaluate rule #{} completed.", ruleId);
     }
@@ -264,7 +262,7 @@ public class EvaluateService {
             }
             String t1 = ekTags1[idx];
             String t2 = ekTags2[idx];
-            if (t1.equals(t2) || IBase.WILDCARD_TAG.equals(t1) || IBase.WILDCARD_TAG.equals(t2)) {
+            if (t1.equals(t2) || TagGroupEnum.WILDCARD_TAG.equals(t1) || TagGroupEnum.WILDCARD_TAG.equals(t2)) {
                 d--;
             }
         }

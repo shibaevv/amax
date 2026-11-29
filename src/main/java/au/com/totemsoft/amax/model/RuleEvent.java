@@ -17,8 +17,6 @@ import javax.persistence.Table;
 import javax.persistence.Transient;
 
 import org.apache.commons.collections4.CollectionUtils;
-import org.apache.commons.collections4.Predicate;
-import org.apache.commons.lang3.ArrayUtils;
 import org.springframework.http.MediaType;
 import org.springframework.http.converter.HttpMessageConverter;
 
@@ -28,25 +26,26 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
 import au.com.totemsoft.amax.tool.TextHttpInputMessage;
 import au.com.totemsoft.amax.tool.TextHttpOutputMessage;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
-import lombok.experimental.SuperBuilder;
 
 @Data
 @EqualsAndHashCode(onlyExplicitlyIncluded = true, callSuper = false)
 @ToString
 @NoArgsConstructor
-@SuperBuilder
+@AllArgsConstructor
+@Builder
 @Entity
 @Table(name = "amax_rule")
 @JsonInclude(Include.NON_NULL)
-public class RuleEvent extends AbstractEvent<Long> {
+public class RuleEvent implements AbstractEvent<Long> {
 
     /** ignore @Transient transient properties */
-    public static final String[] IGNORE = ArrayUtils.addAll(AbstractEvent.IGNORE,
-        "exposureKey");
+    public static final String[] IGNORE = {"context", "exposureKey"};
 
     private static HttpMessageConverter<RuleEvent> converter;
     public static void setConverter(HttpMessageConverter<RuleEvent> converter) {

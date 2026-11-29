@@ -2,6 +2,11 @@ package au.com.totemsoft.amax.model;
 
 import org.apache.commons.lang3.StringUtils;
 
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+
+@Getter
+@RequiredArgsConstructor
 public enum ExposureKeyTypeEnum {
 
     RAW("R"),
@@ -10,36 +15,12 @@ public enum ExposureKeyTypeEnum {
     WILDCARD("W"),
     ;
 
-    private final String exposureKeyType;
+    private final String type;
 
-    /**
-     * @param name
-     * @param ordinal
-     */
-    private ExposureKeyTypeEnum(String exposureKeyType) {
-        this.exposureKeyType = exposureKeyType;
-    }
-
-    /**
-     * @return the exposureKeyType
-     */
-    public String getType() {
-        return exposureKeyType;
-    }
-    public String getExposureKeyType() {
-        return exposureKeyType;
-    }
-
-    /**
-     * @return
-     */
     public String getName() {
         return name();
     }
 
-    /**
-     * @return
-     */
     public String getDescription() {
         return StringUtils.capitalize(name().toLowerCase());
     }
@@ -54,7 +35,7 @@ public enum ExposureKeyTypeEnum {
             final boolean exposureKeyType = s.length() == 1;
             for (ExposureKeyTypeEnum item : values()) {
                 if (exposureKeyType) {
-                    if (item.getExposureKeyType().equals(s)) {
+                    if (item.getType().equals(s)) {
                         return item;
                     }
                 } else {
