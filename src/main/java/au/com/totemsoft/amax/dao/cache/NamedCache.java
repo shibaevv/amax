@@ -21,7 +21,7 @@ public interface NamedCache {
 
     public interface SeriesDataEventCache {
         // cache key(s)
-        String naturalIdGenerator   = "T(au.com.totemsoft.amax.dao.cache.SeriesDataEventGenerator).generate(#exposureKeyId, #date)";
+        String naturalIdGenerator   = "T(au.com.totemsoft.amax.dao.cache.SeriesDataEventGenerator).generate(#keyId, #date)";
         // cache name(s)
         String findById        = "SeriesDataEvent";
         String findByNaturalId = findById + ".findByNaturalId";

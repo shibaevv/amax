@@ -43,16 +43,14 @@ class RuleEventTest {
     private String dbUrl;
 
     @Autowired private DataSource dataSource;
-
     @Autowired private RuleEventDao ruleEventDao;
 
     @Autowired private JournalProcessor<RuleEvent> journalRuleProcessor;
     @Autowired private JournalProcessor<ExposureKeyEvent> journalExposureKeyProcessor;
     @Autowired private JournalProcessor<SeriesDataEvent> journalSerieDataProcessor;
 
-    @Autowired private RuleProducer ruleProducer;
-
     @Autowired private RuleDisruptor ruleDisruptor;
+    @Autowired private RuleProducer ruleProducer;
     @Autowired private RuleProcessor ruleProcessor;
 
     @Autowired private ExposureKeyDisruptor exposureKeyDisruptor;
@@ -62,7 +60,7 @@ class RuleEventTest {
     @Autowired private SeriesDataProcessor seriesDataProcessor;
 
     @Autowired private RuleDisruptor outputRuleDisruptor;
-    @Autowired private RulePostProcessor outputRuleProcessor;
+    @Autowired private RulePostProcessor rulePostProcessor;
 
     private Context context;
 
@@ -97,7 +95,7 @@ class RuleEventTest {
         outputRuleDisruptor
             .handleEventsWith(journalRuleProcessor)
             //.then(marshallerProcessor)
-            .then(outputRuleProcessor)
+            .then(rulePostProcessor)
             ;
 
         // Start the disruptor(s), starts all threads running (start in reverse order ???)

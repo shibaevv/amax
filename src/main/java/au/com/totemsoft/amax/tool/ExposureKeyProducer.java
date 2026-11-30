@@ -2,6 +2,8 @@ package au.com.totemsoft.amax.tool;
 
 import java.nio.CharBuffer;
 
+import org.springframework.stereotype.Component;
+
 import com.lmax.disruptor.RingBuffer;
 
 import au.com.totemsoft.amax.model.ExposureKeyEvent;
@@ -10,10 +12,10 @@ import au.com.totemsoft.amax.model.translator.ExposureKeyEventTranslator;
 /**
  * publishing messages is via the Event Publisher/Event Translator portion of the API
  */
+@Component
 public class ExposureKeyProducer {
 
     private final RingBuffer<ExposureKeyEvent> ringBuffer;
-
     private final ExposureKeyEventTranslator translator;
 
     public ExposureKeyProducer(

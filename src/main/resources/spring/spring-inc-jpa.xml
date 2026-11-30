@@ -13,13 +13,6 @@
             http://www.springframework.org/schema/util http://www.springframework.org/schema/util/spring-util.xsd"
     default-lazy-init="true">
 
-    <bean id="dataSource" class="org.springframework.jdbc.datasource.DriverManagerDataSource"
-        p:driverClassName="${db.driverClassName}"
-        p:url="${db.url}"
-        p:username="${db.username}"
-        p:password="${db.password}"
-    />
-
     <bean id="jpaVendorAdapter" class="org.springframework.orm.jpa.vendor.HibernateJpaVendorAdapter">
         <property name="databasePlatform" value="${db.databasePlatform}" />
         <property name="showSql" value="false" />
@@ -38,8 +31,8 @@
                 <entry key="hibernate.hbm2ddl.auto" value="${hibernate.hbm2ddl.auto}" />
                 <entry key="hibernate.format_sql" value="false" />
                 <entry key="hibernate.show_sql" value="false" />
-                <!--entry key="hibernate.bytecode.use_reflection_optimizer" value="true" />
-                <entry key="hibernate.current_session_context_class" value="thread" /-->
+                <!--entry key="hibernate.bytecode.use_reflection_optimizer" value="true" /-->
+                <entry key="hibernate.current_session_context_class" value="thread" />
             </map>
         </property>
     </bean>

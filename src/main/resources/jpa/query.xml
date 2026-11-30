@@ -7,7 +7,7 @@
     <named-query name="seriesDataEvent.findByNaturalId">
         <query>
             FROM SeriesDataEvent
-            WHERE exposureKeyId = :exposureKeyId
+            WHERE keyId = :keyId
                 AND date = :date
         </query>
     </named-query>
@@ -16,7 +16,7 @@
             SELECT sd
             FROM SeriesDataEvent sd, RuleInputEvent ri
             WHERE ri.ruleId = :ruleId
-                AND sd.exposureKeyId = ri.exposureKeyId
+                AND sd.keyId = ri.keyId
                 AND sd.date = :date
         </query>
     </named-query>
@@ -25,7 +25,7 @@
             SELECT sd
             FROM SeriesDataEvent sd, ExposureKeyEvent ek
             WHERE LOWER(ek.name) LIKE :name AND ek.type IN ('R', 'A')
-                AND sd.exposureKeyId = ek.id
+                AND sd.keyId = ek.id
                 AND sd.date = :date
         </query>
     </named-query>

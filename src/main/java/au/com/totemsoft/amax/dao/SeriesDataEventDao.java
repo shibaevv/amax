@@ -8,7 +8,7 @@ import au.com.totemsoft.amax.model.SeriesDataEvent;
 
 public interface SeriesDataEventDao extends AbstractDao<SeriesDataEvent> {
 
-    SeriesDataEvent findByNaturalId(long exposureKeyId, Date date);
+    SeriesDataEvent findByNaturalId(long keyId, Date date);
 
     List<SeriesDataEvent> findByRuleId(long ruleId, Context context);
 

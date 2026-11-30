@@ -59,11 +59,16 @@ public class SeriesDataEvent implements AbstractEvent<Long> {
 
     @JsonProperty
     @Column(name = "key_id", nullable = false)
-    private long exposureKeyId;
+    private long keyId;
 
     @JsonProperty
     @Column(name = "series_data_value", nullable = false)
     private BigDecimal exposure;
+
+    @JsonProperty
+    @Column(name = "currency_base", nullable = false)
+    //@NotBlank
+    private String baseCurrency;
 
     @JsonProperty
     @Column(name = "currency_code", nullable = false)

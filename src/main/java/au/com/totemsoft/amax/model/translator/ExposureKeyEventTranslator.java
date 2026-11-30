@@ -36,11 +36,11 @@ public class ExposureKeyEventTranslator extends AbstractEventTranslator<Exposure
             ExposureKeyEvent source = ExposureKeyEvent.fromString(new String(data.array()));
             BeanUtils.copyProperties(source, event);
             trace(event, sequence, Optional.empty());
-            Long exposureKeyId = source.getId();
+            Long keyId = source.getId();
             // ExposureKeyEvent not already loaded
             boolean load = source.getSeriesData() == null;
-            if (load && exposureKeyId != null && exposureKeyId > 0L) {
-                source = exposureKeyEventDao.findById(exposureKeyId);
+            if (load && keyId != null && keyId > 0L) {
+                source = exposureKeyEventDao.findById(keyId);
                 BeanUtils.copyProperties(source, event, ExposureKeyEvent.IGNORE);
                 // check for wildcard
                 // TODO: improve ExposureKeyEvent.children ???

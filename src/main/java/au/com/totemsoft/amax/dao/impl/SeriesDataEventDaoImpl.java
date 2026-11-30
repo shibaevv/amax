@@ -18,7 +18,7 @@ import au.com.totemsoft.amax.model.Context;
 import au.com.totemsoft.amax.model.SeriesDataEvent;
 import lombok.extern.log4j.Log4j2;
 
-@Repository
+@Repository("seriesDataEventDao")
 @Transactional(propagation = Propagation.REQUIRED, readOnly = true)
 @Log4j2
 public class SeriesDataEventDaoImpl extends AbstractDaoImpl<SeriesDataEvent> implements SeriesDataEventDao {
@@ -29,15 +29,21 @@ public class SeriesDataEventDaoImpl extends AbstractDaoImpl<SeriesDataEvent> imp
         return detach(super.findById(id));
     }
 
+    @Transactional(propagation = Propagation.REQUIRED, readOnly = false)
+    @Override
+    public void persist(SeriesDataEvent event) {
+        getEntityManager().persist(event);
+    }
+
     @au.com.totemsoft.amax.dao.cache.Cacheable//(preLoaded = false)
     //@Cacheable(value = SeriesDataEventCache.findByNaturalId)
     @Override
-    public SeriesDataEvent findByNaturalId(long exposureKeyId, Date date) {
-        log.trace("[Thread {}] findByNaturalId({}, {})", Thread.currentThread().getId(), exposureKeyId, date);
+    public SeriesDataEvent findByNaturalId(long keyId, Date date) {
+        log.trace("[Thread {}] findByNaturalId({}, {})", Thread.currentThread().getId(), keyId, date);
         try {
             return (SeriesDataEvent) getEntityManager()
                 .createNamedQuery("seriesDataEvent.findByNaturalId")
-                .setParameter("exposureKeyId", exposureKeyId)
+                .setParameter("keyId", keyId)
                 .setParameter("date", date)
                 .getSingleResult();
         } catch (NoResultException ignore) {

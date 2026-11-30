@@ -28,12 +28,12 @@ public class SeriesDataEventTranslator extends AbstractEventTranslator<SeriesDat
         try {
             SeriesDataEvent source = SeriesDataEvent.fromString(new String(data.array()));
             event = BeanUtils.copyProperties(source, event);
-            long exposureKeyId = source.getExposureKeyId();
-            if (exposureKeyId > 0L) {
-                source = seriesDataEventDao.findByNaturalId(exposureKeyId, event.getDate());
+            long keyId = source.getKeyId();
+            if (keyId > 0L) {
+                source = seriesDataEventDao.findByNaturalId(keyId, event.getDate());
                 event = BeanUtils.copyProperties(source, event, SeriesDataEvent.IGNORE);
                 if (event.getId() == null) {
-                    final ExposureKeyEvent ek = exposureKeyEventDao.findById(exposureKeyId);
+                    final ExposureKeyEvent ek = exposureKeyEventDao.findById(keyId);
                     event.setCurrency(ek.getCurrency());
                 }
             }

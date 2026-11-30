@@ -15,8 +15,6 @@ public class UnmarshallerProcessor<T> extends AbstractProcessor<T> {
     @Override
     public void onEvent(T event, long sequence, boolean endOfBatch) throws Exception {
         trace(event, sequence, endOfBatch);
-        // TODO: implement processing logic
-        
     }
 
 }

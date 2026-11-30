@@ -5,11 +5,9 @@ import java.util.Hashtable;
 import java.util.List;
 
 /**
- * 
  * TODO: data in this Map to be modified ONLY from RuleProcessor thread.
  * Before rule can be evaluated we need to collect all required dependent items, eg inputs, seriesData, etc
  */
-//@Component
 public class BatchStore extends Hashtable<Long, List<LongCharBufferPair>> {
 
     /** serialVersionUID */
@@ -18,7 +16,7 @@ public class BatchStore extends Hashtable<Long, List<LongCharBufferPair>> {
     public synchronized void put(Long ruleId, LongCharBufferPair value) {
         List<LongCharBufferPair> items = get(ruleId);
         if (items == null) {
-            items = new ArrayList<LongCharBufferPair>();
+            items = new ArrayList<>();
             put(ruleId, items);
         }
         if (items.contains(value)) {

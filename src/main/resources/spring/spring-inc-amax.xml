@@ -17,7 +17,14 @@
     <context:annotation-config />
     <context:component-scan base-package="au.com.totemsoft.amax" />
 
-    <import resource="classpath:spring/spring-inc-jpa.xml" />
+    <bean id="dataSource" class="org.springframework.jdbc.datasource.DriverManagerDataSource"
+        p:driverClassName="${db.driverClassName}"
+        p:url="${db.url}"
+        p:username="${db.username}"
+        p:password="${db.password}"
+    />
+
+    <!--import resource="classpath:spring/spring-inc-jpa.xml" /-->
 
     <!-- ========================= JSON DEFINITIONS ==================== -->
     <bean id="converter" class="org.springframework.http.converter.json.MappingJackson2HttpMessageConverter">
@@ -57,35 +64,36 @@
         p:arguments-ref="converter" />
 
     <!-- ========================= PROCESSOR DEFINITIONS ==================== -->
-    <bean id="journalProcessor"      class="au.com.totemsoft.amax.JournalProcessor" />
+    <!--bean id="journalProcessor"      class="au.com.totemsoft.amax.JournalProcessor" /-->
 
-    <bean id="ruleDisruptor"         class="au.com.totemsoft.amax.tool.RuleDisruptor" />
+    <!--bean id="ruleDisruptor"         class="au.com.totemsoft.amax.tool.RuleDisruptor" />
     <bean id="ruleProducer"          class="au.com.totemsoft.amax.tool.RuleProducer"
-        c:disruptor-ref="ruleDisruptor" c:translator-ref="ruleTranslator" />
-    <bean id="ruleProcessor"         class="au.com.totemsoft.amax.rule.RuleProcessor"
-        c:producer-ref="ruleProducer" />
-
-    <bean id="outputRuleDisruptor"   class="au.com.totemsoft.amax.tool.RuleDisruptor" />
-    <bean id="outputRuleProducer"    class="au.com.totemsoft.amax.tool.RuleProducer"
-        c:disruptor-ref="outputRuleDisruptor"
+        c:disruptor-ref="ruleDisruptor"
         c:translator-ref="ruleTranslator" />
-    <bean id="outputRuleProcessor"   class="au.com.totemsoft.amax.rule.RulePostProcessor"
-        c:producer-ref="outputRuleProducer" />
+    <bean id="ruleProcessor"         class="au.com.totemsoft.amax.rule.RuleProcessor"
+        c:producer-ref="ruleProducer" /-->
 
-    <bean id="exposureKeyDisruptor"  class="au.com.totemsoft.amax.tool.ExposureKeyDisruptor" />
+    <!--bean id="exposureKeyDisruptor"  class="au.com.totemsoft.amax.tool.ExposureKeyDisruptor" />
     <bean id="exposureKeyProducer"   class="au.com.totemsoft.amax.tool.ExposureKeyProducer"
         c:disruptor-ref="exposureKeyDisruptor"
         c:translator-ref="exposureKeyTranslator" />
     <bean id="exposureKeyProcessor"  class="au.com.totemsoft.amax.rule.ExposureKeyProcessor"
         c:ruleProducer-ref="ruleProducer"
-        c:seriesDataProducer-ref="seriesDataProducer" />
+        c:seriesDataProducer-ref="seriesDataProducer" /-->
 
-    <bean id="seriesDataDisruptor"    class="au.com.totemsoft.amax.tool.SeriesDataDisruptor" />
+    <!--bean id="seriesDataDisruptor"    class="au.com.totemsoft.amax.tool.SeriesDataDisruptor" />
     <bean id="seriesDataProducer"     class="au.com.totemsoft.amax.tool.SeriesDataProducer"
         c:disruptor-ref="seriesDataDisruptor"
         c:translator-ref="seriesDataTranslator" />
     <bean id="seriesDataProcessor"    class="au.com.totemsoft.amax.rule.SeriesDataProcessor"
-        c:exposureKeyProducer-ref="exposureKeyProducer" />
+        c:exposureKeyProducer-ref="exposureKeyProducer" /-->
+
+    <bean id="outputRuleDisruptor"   class="au.com.totemsoft.amax.tool.RuleDisruptor" />
+    <bean id="outputRuleProducer"    class="au.com.totemsoft.amax.tool.RuleProducer"
+        c:disruptor-ref="outputRuleDisruptor"
+        c:translator-ref="ruleTranslator" />
+    <!--bean id="rulePostProcessor"   class="au.com.totemsoft.amax.rule.RulePostProcessor"
+        c:producer-ref="outputRuleProducer" /-->
 
     <!-- ========================= OTHER DEFINITIONS ==================== -->
     <bean id="beanResolver"          class="org.springframework.context.expression.BeanFactoryResolver" />

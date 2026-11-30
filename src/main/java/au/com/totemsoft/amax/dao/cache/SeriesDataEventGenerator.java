@@ -11,9 +11,9 @@ import org.springframework.stereotype.Component;
 @Component
 public class SeriesDataEventGenerator {
 
-    public static String generate(Long exposureKeyId, Date date) {
+    public static String generate(Long keyId, Date date) {
         final String format = "%1$d_%2$tY%2$tm%2$td";
-        return String.format(format, exposureKeyId, date);
+        return String.format(format, keyId, date);
     }
 
 }

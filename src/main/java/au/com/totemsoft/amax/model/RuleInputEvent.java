@@ -64,7 +64,7 @@ public class RuleInputEvent implements AbstractEvent<Long> {
 
     @Column(name = "key_id", nullable = true)
     @JsonProperty
-    private Long exposureKeyId;
+    private Long keyId;
 
     @Column(name = "output_key_id", nullable = true)
     @JsonProperty

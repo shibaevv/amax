@@ -74,13 +74,13 @@ public class CacheableAspect {
 
     @Pointcut("execution(public * au.com.totemsoft.amax.dao.impl.SeriesDataEventDaoImpl.findByNaturalId(..))")
     private void seriesDataEventDao_findByNaturalId() {}
-    @Around("@annotation(access) && seriesDataEventDao_findByNaturalId() && args(exposureKeyId, context)")
+    @Around("@annotation(access) && seriesDataEventDao_findByNaturalId() && args(keyId, context)")
     public Object seriesDataEventDao_findByNaturalId(ProceedingJoinPoint pjp, Cacheable access,
-        Long exposureKeyId, Context context) throws Throwable {
+        Long keyId, Context context) throws Throwable {
         final Cache cache_findById = getCache(SeriesDataEventCache.findById);
         final Cache cache_findByNaturalId = getCache(SeriesDataEventCache.findByNaturalId);
         //
-        final String key = SeriesDataEventGenerator.generate(exposureKeyId, context.getDate());
+        final String key = SeriesDataEventGenerator.generate(keyId, context.getDate());
         ValueWrapper value = cache_findByNaturalId.get(key);
         if (value != null) {
             Long seriesDataEventId = (Long) value.get();
@@ -128,7 +128,7 @@ public class CacheableAspect {
         final Cache cache_findByNaturalId = getCache(SeriesDataEventCache.findByNaturalId);
         for (SeriesDataEvent sd : result) {
             Long seriesDataEventId = sd.getId();
-            String key = SeriesDataEventGenerator.generate(sd.getExposureKeyId(), sd.getDate() != null ? sd.getDate() : context.getDate());
+            String key = SeriesDataEventGenerator.generate(sd.getKeyId(), sd.getDate() != null ? sd.getDate() : context.getDate());
             cache_findById.put(seriesDataEventId, sd);
             cache_findByNaturalId.put(key, seriesDataEventId);
         }

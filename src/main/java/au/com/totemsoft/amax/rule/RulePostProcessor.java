@@ -1,25 +1,29 @@
 package au.com.totemsoft.amax.rule;
 
-import au.com.totemsoft.amax.AbstractProcessor;
-import au.com.totemsoft.amax.model.RuleEvent;
-import au.com.totemsoft.amax.tool.RuleProducer;
+import org.springframework.stereotype.Component;
 
+import au.com.totemsoft.amax.AbstractProcessor;
+import au.com.totemsoft.amax.dao.SeriesDataRepository;
+import au.com.totemsoft.amax.model.RuleEvent;
+import au.com.totemsoft.amax.model.SeriesDataEvent;
+
+@Component
 public class RulePostProcessor extends AbstractProcessor<RuleEvent> {
 
-    private final RuleProducer producer;
+    private final SeriesDataRepository seriesDataRepository;
 
     public RulePostProcessor(
-            RuleProducer producer) {
+            SeriesDataRepository seriesDataRepository) {
         super("Publisher Processor");
-        this.producer = producer;
+        this.seriesDataRepository = seriesDataRepository;
     }
 
     @Override
     public void onEvent(RuleEvent event, long sequence, boolean endOfBatch) throws Exception {
-        trace(event, sequence, endOfBatch);
-        //
-        // publishing message via the Event Publisher
-        producer.onData(RuleEvent.toCharBuffer(event));
+        SeriesDataEvent outputSd = event.getExposureKey().getSeriesData();
+        info(outputSd, sequence, endOfBatch);
+        outputSd = seriesDataRepository.save(outputSd);
+        info(outputSd, sequence, endOfBatch);
     }
 
 }
