@@ -220,11 +220,13 @@ public class TemplateContext {
             try {
                 BigDecimal exposure = (BigDecimal) f.invoke(null, new Object[] {tagEks.toArray()});
                 if (outputExposureKeyId != null) {
-                    SeriesDataEvent sd = SeriesDataEvent.builder()
+                    SeriesDataEvent outputSd = SeriesDataEvent.builder()
                         .exposureKeyId(outputExposureKeyId)
+                        //.date(outputEk.getContext().getDate())
+                        //.currency(outputEk.getCurrency())
                         .build();
-                    sd.setExposure(exposure);
-                    result.add(sd);
+                    outputSd.setExposure(exposure);
+                    result.add(outputSd);
                 }
                 else {
                     result.add(exposure);

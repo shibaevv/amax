@@ -31,7 +31,7 @@ public class RuleEventTranslator extends AbstractEventTranslator<RuleEvent> {
                 source = ruleEventDao.findById(ruleId);
                 BeanUtils.copyProperties(source, event, RuleEvent.IGNORE);
             }
-            info(event, sequence, Optional.empty());
+            debug(event, sequence, Optional.empty());
         } catch (Exception e) {
             throw new IllegalArgumentException(e);
         }

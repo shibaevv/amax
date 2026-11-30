@@ -1,6 +1,7 @@
 package au.com.totemsoft.amax.dao.impl;
 
 import java.util.Collections;
+import java.util.Date;
 import java.util.List;
 
 import javax.persistence.NoResultException;
@@ -31,13 +32,13 @@ public class SeriesDataEventDaoImpl extends AbstractDaoImpl<SeriesDataEvent> imp
     @au.com.totemsoft.amax.dao.cache.Cacheable//(preLoaded = false)
     //@Cacheable(value = SeriesDataEventCache.findByNaturalId)
     @Override
-    public SeriesDataEvent findByNaturalId(long exposureKeyId, Context context) {
-        log.debug(String.format("[Thread #%1$3d] findByNaturalId exposureKeyId=%2$d", Thread.currentThread().getId(), exposureKeyId));
+    public SeriesDataEvent findByNaturalId(long exposureKeyId, Date date) {
+        log.trace("[Thread {}] findByNaturalId({}, {})", Thread.currentThread().getId(), exposureKeyId, date);
         try {
             return (SeriesDataEvent) getEntityManager()
                 .createNamedQuery("seriesDataEvent.findByNaturalId")
                 .setParameter("exposureKeyId", exposureKeyId)
-                .setParameter("date", context.getDate())
+                .setParameter("date", date)
                 .getSingleResult();
         } catch (NoResultException ignore) {
             return null;
@@ -49,7 +50,7 @@ public class SeriesDataEventDaoImpl extends AbstractDaoImpl<SeriesDataEvent> imp
     @SuppressWarnings("unchecked")
     @Override
     public List<SeriesDataEvent> findByRuleId(long ruleId, Context context) {
-        log.debug(String.format("[Thread #%1$3d] findByRuleId %2$d", Thread.currentThread().getId(), ruleId));
+        log.trace("[Thread {}] findByRuleId({})", Thread.currentThread().getId(), ruleId);
         return getEntityManager()
             .createNamedQuery("seriesDataEvent.findByRuleId")
             .setParameter("ruleId", ruleId)
@@ -62,7 +63,7 @@ public class SeriesDataEventDaoImpl extends AbstractDaoImpl<SeriesDataEvent> imp
     @SuppressWarnings("unchecked")
     @Override
     public List<SeriesDataEvent> findByWildcard(String name, Context context) {
-        log.debug(String.format("[Thread #%1$3d] findByWildcard '%2$s'", Thread.currentThread().getId(), name));
+        log.trace("[Thread {}] findByWildcard({})", Thread.currentThread().getId(), name);
         name = updateWildcard(name);
         if (name == null) {
             return Collections.emptyList();

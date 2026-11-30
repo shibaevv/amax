@@ -35,17 +35,22 @@ public abstract class AbstractProcessor<T> implements EventHandler<T> {
     protected void trace(T event, long sequence, boolean endOfBatch) {
         log.trace(MESSAGE, name, Thread.currentThread().getId(), sequence, endOfBatch ? "endOfBatch ->" : "", event);
     }
+    protected void trace(AbstractEvent<Long> event, long sequence, boolean endOfBatch) {
+        log.trace(MESSAGE, name, Thread.currentThread().getId(), sequence, endOfBatch ? "endOfBatch ->" : "", event);
+    }
 
     protected void debug(T event, long sequence, boolean endOfBatch) {
         log.debug(MESSAGE, name, Thread.currentThread().getId(), sequence, endOfBatch ? "endOfBatch ->" : "", event);
     }
-
     protected void debug(AbstractEvent<Long> event, long sequence, boolean endOfBatch) {
         log.debug(MESSAGE, name, Thread.currentThread().getId(), sequence, endOfBatch ? "endOfBatch ->" : "", event);
     }
 
     protected void info(T event, long sequence, boolean endOfBatch) {
-        log.info (MESSAGE, name, Thread.currentThread().getId(), sequence, endOfBatch ? "endOfBatch ->" : "", event);
+        log.info(MESSAGE, name, Thread.currentThread().getId(), sequence, endOfBatch ? "endOfBatch ->" : "", event);
+    }
+    protected void info(AbstractEvent<Long> event, long sequence, boolean endOfBatch) {
+        log.info(MESSAGE, name, Thread.currentThread().getId(), sequence, endOfBatch ? "endOfBatch ->" : "", event);
     }
 
 }

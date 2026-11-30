@@ -2,6 +2,7 @@ package au.com.totemsoft.amax.rule;
 
 import java.nio.CharBuffer;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 import org.apache.commons.collections4.CollectionUtils;
@@ -15,7 +16,9 @@ import au.com.totemsoft.amax.model.RuleEvent;
 import au.com.totemsoft.amax.model.SeriesDataEvent;
 import au.com.totemsoft.amax.tool.RuleProducer;
 import au.com.totemsoft.amax.tool.SeriesDataProducer;
+import lombok.extern.log4j.Log4j2;
 
+@Log4j2
 public class ExposureKeyProcessor extends AbstractProcessor<ExposureKeyEvent> {
 
     private final RuleProducer ruleProducer;
@@ -35,9 +38,10 @@ public class ExposureKeyProcessor extends AbstractProcessor<ExposureKeyEvent> {
     @Override
     public void onEvent(ExposureKeyEvent event, long sequence, boolean endOfBatch) throws Exception {
         trace(event, sequence, endOfBatch);
-        final Context context = event.getContext();
-        final Long ruleId = event.getRuleId();
         final Long exposureKeyId = event.getId();
+        final Context context = event.getContext();
+        final Date date = context.getDate();
+        final Long ruleId = event.getRuleId();
         // constant
         if (exposureKeyId == null) {
             trace(event, sequence, endOfBatch);
@@ -50,34 +54,43 @@ public class ExposureKeyProcessor extends AbstractProcessor<ExposureKeyEvent> {
             trace(event, sequence, endOfBatch);
             batchStore.put(ruleId, new LongCharBufferPair(exposureKeyId,
                 RuleEvent.toCharBuffer(
-                    RuleEvent.builder().id(ruleId).exposureKey(event).build()
-                    //new RuleEvent(ruleId, event)
+                    RuleEvent.builder()
+                        .id(ruleId)
+                        .exposureKey(event)
+                        .build()
                 )));
             if (CollectionUtils.isNotEmpty(event.getChildren())) {
                 for (ExposureKeyEvent item : event.getChildren()) {
                     batchStore.put(ruleId, new LongCharBufferPair(exposureKeyId,
                         RuleEvent.toCharBuffer(
-                            RuleEvent.builder().id(ruleId).exposureKey(item).build()
-                            //new RuleEvent(ruleId, item)
+                            RuleEvent.builder()
+                                .id(ruleId)
+                                .exposureKey(item)
+                                .build()
                         )));
                 }
             }
             if (endOfBatch) {
-                List<CharBuffer> data = new ArrayList<>();
+                List<CharBuffer> values = new ArrayList<>();
                 for (LongCharBufferPair item : batchStore.get(ruleId)) {
-                    Long key = item.getKey();
+                    final Long key = item.getKey();
+                    //final CharBuffer data = item.getValue();
+                    //log.info("[Thread #{}]:{}, {}", Thread.currentThread().getId(), key, new String(data.array()));
                     // constant
                     if (key == null) {
                         continue;
                     }
-                    SeriesDataEvent sd = SeriesDataEvent.builder()
+                    final SeriesDataEvent outputSd = SeriesDataEvent.builder()
                         .exposureKeyId(key)
-                        .context(context)
+                        .date(date)
+                        //.currency(outputEk.getCurrency())
                         .build();
-                    sd.setRuleId(ruleId);
-                    data.add(SeriesDataEvent.toCharBuffer(sd));
+                    outputSd.setRuleId(ruleId);
+                    outputSd.setContext(context);
+                    //info(outputSd, sequence, endOfBatch);
+                    values.add(SeriesDataEvent.toCharBuffer(outputSd));
                 }
-                seriesDataProducer.onData(data.toArray(new CharBuffer[0]));
+                seriesDataProducer.onData(values.toArray(new CharBuffer[0]));
             }
         }
         else {

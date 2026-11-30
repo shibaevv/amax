@@ -69,6 +69,7 @@ public class SeriesDataEvent implements AbstractEvent<Long> {
     @Column(name = "currency_code", nullable = false)
     private String currency;
 
+    @JsonProperty
     @Column(name = "series_data_date", nullable = false)
     private Date date;
 
@@ -79,17 +80,6 @@ public class SeriesDataEvent implements AbstractEvent<Long> {
     @JsonProperty
     @Transient
     private Context context;
-
-    public Date getDate() {
-        return date != null ? date : contextDate();
-    }
-    public void setDate(Date date) {
-        // read-only
-    }
-
-    private Date contextDate() {
-        return context == null ? null : context.getDate();
-    }
 
     /**
      * Helper method

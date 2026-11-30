@@ -66,7 +66,7 @@ public class EvaluateService {
         final long ruleId = event.getId();
         final String expression = event.getExpression();
         final EvaluationContext context = getEvaluationContext(expression);
-        log.info("evaluate rule #{} started '{}' ..\n", ruleId, expression);
+        log.info("evaluate rule #{} [{}] started ..\n", ruleId, expression);
         //
         Collection<RuleInputEvent> inputs = event.inputs(false);
         Collection<RuleInputEvent> outputs = event.outputs(false);
@@ -96,8 +96,8 @@ public class EvaluateService {
                 log.debug("No data found for {}, creating new one ..", outputEk);
                 outputSd = SeriesDataEvent.builder()
                     .exposureKeyId(outputExposureKeyId)
+                    .date(outputEk.getContext().getDate())
                     .currency(outputEk.getCurrency())
-                    .context(outputEk.getContext())
                     .build();
                 outputEk.setSeriesData(outputSd);
             }
@@ -271,21 +271,18 @@ public class EvaluateService {
 
     @SuppressWarnings("unused")
     private void add(Map<String, Object> parameters, RuleInputEvent input) {
-        log(input);
-        String key = input.getName();
-        if (key != null) {
-            if (!parameters.containsKey(key)) {
-                parameters.put(key, input);
-            }
-        }
+        //log(input);
+        final String key = input.getName();
+        parameters.computeIfAbsent(key, k -> input);
     }
 
     private void add(Map<String, Object> parameters, ExposureKeyEvent inputEk) {
-        log(inputEk);
-        String key = inputEk.getName();
-        SeriesDataEvent inputSd = inputEk.getSeriesData();
-        log(inputSd);
+        //log(inputEk);
+        final String key = inputEk.getName();
+        //SeriesDataEvent inputSd = inputEk.getSeriesData();
+        //log(inputSd);
         if (key != null) {
+            //parameters.compute(key, (k, v) -> inputEk);
             if (!parameters.containsKey(key)) {
                 parameters.put(key, inputEk);
             }

@@ -48,21 +48,19 @@ public class ExposureKeyEventTranslator extends AbstractEventTranslator<Exposure
                     final Context context = event.getContext();
                     final Integer inputType = event.getInputType();
                     // pre-load caches
-                    // TODO: RefData [] and [?], eg W2=BANK.MSG.DERIVATIVES.[MSG_MKT_REGION__DIVISION__DRVS].EQU.MARKET.WEIGHTED_MARKET.P/V.[?]
+                    // TODO: RefData [] and [?], eg W2=BANK.DERIVATIVES.[MKT_REGION__DIVISION__DRVS].EQU.MARKET.WEIGHTED_MARKET.P/V.[?]
                     List<ExposureKeyEvent> eks = cacheDao.findByWildcard(event, context);
                     for (ExposureKeyEvent ek : eks) {
-                        //ek.setContext(context);
-                        //ek.setRuleId(ruleId);
                         if (ek.getInputType() == null) {
                             ek.setInputType(inputType);
                         }
-                        SeriesDataEvent sd = seriesDataEventDao.findByNaturalId(ek.getId(), context);
+                        SeriesDataEvent sd = seriesDataEventDao.findByNaturalId(ek.getId(), context.getDate());
                         ek.setSeriesData(sd);
                     }
                     event.setChildren(eks);
                 }
             }
-            info(event, sequence, Optional.empty());
+            debug(event, sequence, Optional.empty());
         } catch (Exception e) {
             throw new IllegalArgumentException(e);
         }
