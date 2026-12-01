@@ -23,7 +23,6 @@
         p:username="${db.username}"
         p:password="${db.password}"
     />
-
     <!--import resource="classpath:spring/spring-inc-jpa.xml" /-->
 
     <!-- ========================= JSON DEFINITIONS ==================== -->
