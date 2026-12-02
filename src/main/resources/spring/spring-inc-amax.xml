@@ -23,14 +23,6 @@
         p:username="${db.username}"
         p:password="${db.password}"
     />
-    <!--import resource="classpath:spring/spring-inc-jpa.xml" /-->
-
-    <!-- ========================= JSON DEFINITIONS ==================== -->
-    <bean id="converter" class="org.springframework.http.converter.json.MappingJackson2HttpMessageConverter">
-        <property name="objectMapper">
-            <bean class="au.com.totemsoft.amax.ObjectMapperFactoryBean" />
-        </property>
-    </bean>
 
     <!-- ========================= Conversion DEFINITIONS ==================== -->
     <bean id="conversionService" class="org.springframework.context.support.ConversionServiceFactoryBean">
@@ -44,23 +36,6 @@
     </bean>
     <bean id="typeConverter" class="org.springframework.expression.spel.support.StandardTypeConverter"
         c:conversionService-ref="conversionService" />
-
-    <!-- ========================= TRANSLATOR DEFINITIONS ==================== -->
-    <bean class="org.springframework.beans.factory.config.MethodInvokingBean"
-        p:staticMethod="au.com.totemsoft.amax.model.Context.setConverter"
-        p:arguments-ref="converter" />
-    <bean  class="org.springframework.beans.factory.config.MethodInvokingBean"
-        p:staticMethod="au.com.totemsoft.amax.model.ExposureKeyEvent.setConverter"
-        p:arguments-ref="converter" />
-    <bean  class="org.springframework.beans.factory.config.MethodInvokingBean"
-        p:staticMethod="au.com.totemsoft.amax.model.RuleEvent.setConverter"
-        p:arguments-ref="converter" />
-    <bean  class="org.springframework.beans.factory.config.MethodInvokingBean"
-        p:staticMethod="au.com.totemsoft.amax.model.RuleInputEvent.setConverter"
-        p:arguments-ref="converter" />
-    <bean  class="org.springframework.beans.factory.config.MethodInvokingBean"
-        p:staticMethod="au.com.totemsoft.amax.model.SeriesDataEvent.setConverter"
-        p:arguments-ref="converter" />
 
     <!-- ========================= PROCESSOR DEFINITIONS ==================== -->
     <!--bean id="journalProcessor"      class="au.com.totemsoft.amax.JournalProcessor" /-->

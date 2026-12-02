@@ -1,8 +1,6 @@
 package au.com.totemsoft.amax.model;
 
-import java.io.ByteArrayOutputStream;
 import java.math.BigDecimal;
-import java.nio.CharBuffer;
 import java.util.Comparator;
 import java.util.Date;
 
@@ -14,16 +12,9 @@ import javax.persistence.Id;
 import javax.persistence.Table;
 import javax.persistence.Transient;
 
-import org.springframework.http.MediaType;
-import org.springframework.http.converter.HttpMessageConverter;
-
-import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.annotation.JsonInclude.Include;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import au.com.totemsoft.amax.tool.BeanUtils;
-import au.com.totemsoft.amax.tool.TextHttpInputMessage;
-import au.com.totemsoft.amax.tool.TextHttpOutputMessage;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -39,16 +30,10 @@ import lombok.ToString;
 @Builder
 @Entity
 @Table(name = "series_data")
-@JsonInclude(Include.NON_NULL)
 public class SeriesDataEvent implements AbstractEvent<Long> {
 
     /** ignore @Transient transient properties */
     public static final String[] IGNORE = {"context", "ruleId"};
-
-    private static HttpMessageConverter<SeriesDataEvent> converter;
-    public static void setConverter(HttpMessageConverter<SeriesDataEvent> converter) {
-        SeriesDataEvent.converter = converter;
-    }
 
     @EqualsAndHashCode.Include
     @JsonProperty
@@ -85,28 +70,6 @@ public class SeriesDataEvent implements AbstractEvent<Long> {
     @JsonProperty
     @Transient
     private Context context;
-
-    /**
-     * Helper method
-     * @param value
-     * @return
-     */
-    public static SeriesDataEvent fromString(String value) throws Exception {
-        return converter.read(SeriesDataEvent.class, new TextHttpInputMessage(value.getBytes()));
-    }
-
-    public static String toString(SeriesDataEvent value) throws Exception {
-        ByteArrayOutputStream baos = new ByteArrayOutputStream();
-        converter.write(value, MediaType.APPLICATION_JSON, new TextHttpOutputMessage(baos));
-        return new String(baos.toByteArray());
-    }
-
-    public static CharBuffer toCharBuffer(SeriesDataEvent value) throws Exception {
-        String sValue = toString(value);
-        CharBuffer valueBuf = CharBuffer.allocate(sValue.length());
-        valueBuf.put(sValue);
-        return valueBuf;
-    }
 
     /**
      *

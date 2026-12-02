@@ -9,6 +9,8 @@ import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 import au.com.totemsoft.amax.AbstractProcessor;
 import au.com.totemsoft.amax.model.BatchStore;
 import au.com.totemsoft.amax.model.Context;
@@ -24,14 +26,17 @@ import lombok.extern.log4j.Log4j2;
 @Log4j2
 public class ExposureKeyProcessor extends AbstractProcessor<ExposureKeyEvent> {
 
+    private final ObjectMapper objectMapper;
     private final RuleProducer ruleProducer;
     private final SeriesDataProducer seriesDataProducer;
     private BatchStore batchStore = new BatchStore();
 
     public ExposureKeyProcessor(
+            ObjectMapper objectMapper,
             @Qualifier("ruleProducer") RuleProducer ruleProducer,
             SeriesDataProducer seriesDataProducer) {
         super("ExposureKey Processor");
+        this.objectMapper = objectMapper;
         this.ruleProducer = ruleProducer;
         this.seriesDataProducer = seriesDataProducer;
     }
@@ -52,22 +57,24 @@ public class ExposureKeyProcessor extends AbstractProcessor<ExposureKeyEvent> {
         // feed event back to rule processor (has to wrap it as RuleEvent)
         if (event.getSeriesData() == null) {
             trace(event, sequence, endOfBatch);
+            RuleEvent r = RuleEvent.builder()
+                .id(ruleId)
+                .exposureKey(event)
+                .build();
+            String s = objectMapper.writeValueAsString(r);
             batchStore.put(ruleId, new LongCharBufferPair(keyId,
-                RuleEvent.toCharBuffer(
-                    RuleEvent.builder()
-                        .id(ruleId)
-                        .exposureKey(event)
-                        .build()
-                )));
+                CharBuffer.allocate(s.length()).put(s)
+            ));
             if (CollectionUtils.isNotEmpty(event.getChildren())) {
                 for (ExposureKeyEvent item : event.getChildren()) {
+                    r = RuleEvent.builder()
+                        .id(ruleId)
+                        .exposureKey(item)
+                        .build();
+                    s = objectMapper.writeValueAsString(r);
                     batchStore.put(ruleId, new LongCharBufferPair(keyId,
-                        RuleEvent.toCharBuffer(
-                            RuleEvent.builder()
-                                .id(ruleId)
-                                .exposureKey(item)
-                                .build()
-                        )));
+                        CharBuffer.allocate(s.length()).put(s)
+                    ));
                 }
             }
             if (endOfBatch) {
@@ -88,7 +95,8 @@ public class ExposureKeyProcessor extends AbstractProcessor<ExposureKeyEvent> {
                     outputSd.setRuleId(ruleId);
                     outputSd.setContext(context);
                     //info(outputSd, sequence, endOfBatch);
-                    values.add(SeriesDataEvent.toCharBuffer(outputSd));
+                    s = objectMapper.writeValueAsString(outputSd);
+                    values.add(CharBuffer.allocate(s.length()).put(s));
                 }
                 seriesDataProducer.onData(values.toArray(new CharBuffer[0]));
             }
@@ -97,14 +105,17 @@ public class ExposureKeyProcessor extends AbstractProcessor<ExposureKeyEvent> {
             // copy seriesData (stored in dependent)
             List<LongCharBufferPair> items = batchStore.get(ruleId);
             for (LongCharBufferPair item : items) {
-                RuleEvent r = RuleEvent.fromString(new String(item.getValue().array()));
+                RuleEvent r = objectMapper.readValue(new String(item.getValue().array()), RuleEvent.class);
                 ExposureKeyEvent ek = r.getExposureKey();
                 if (keyId.equals(ek.getId())) {
                     SeriesDataEvent sd = event.getSeriesData();
                     if (sd != null && sd.getId() != null) {
                         ek.setSeriesData(sd);
                     }
-                    item.setValue(RuleEvent.toCharBuffer(r));
+                    String s = objectMapper.writeValueAsString(r);
+                    item.setValue(
+                        CharBuffer.allocate(s.length()).put(s)
+                    );
                     //log(ek, sequence, endOfBatch);
                     break;
                 }

@@ -1,8 +1,6 @@
 package au.com.totemsoft.amax.model;
 
-import java.io.ByteArrayOutputStream;
 import java.math.BigDecimal;
-import java.nio.CharBuffer;
 import java.util.Comparator;
 import java.util.List;
 
@@ -15,17 +13,11 @@ import javax.persistence.Table;
 import javax.persistence.Transient;
 
 import org.hibernate.annotations.NaturalId;
-import org.springframework.http.MediaType;
-import org.springframework.http.converter.HttpMessageConverter;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.annotation.JsonInclude.Include;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import au.com.totemsoft.amax.tool.BeanUtils;
-import au.com.totemsoft.amax.tool.TextHttpInputMessage;
-import au.com.totemsoft.amax.tool.TextHttpOutputMessage;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -41,7 +33,6 @@ import lombok.ToString;
 @Builder
 @Entity
 @Table(name = "series_data_key")
-@JsonInclude(Include.NON_NULL)
 public class ExposureKeyEvent implements AbstractEvent<Long> {
 
     /** ignore @Transient transient properties */
@@ -50,11 +41,6 @@ public class ExposureKeyEvent implements AbstractEvent<Long> {
     private static final String SEPARATOR = ".";
     private static final String SEPARATOR_REGEX = "\\.";
     //private static final String PATTERN = "{1}.{2}.{3}.{4}.{5}.{6}.{7}.{8}.{9}";
-
-    private static HttpMessageConverter<ExposureKeyEvent> converter;
-    public static void setConverter(HttpMessageConverter<ExposureKeyEvent> converter) {
-        ExposureKeyEvent.converter = converter;
-    }
 
     @EqualsAndHashCode.Include
     @JsonProperty
@@ -107,10 +93,12 @@ public class ExposureKeyEvent implements AbstractEvent<Long> {
     @Transient
     private Context context;
 
+    @JsonIgnore
     @Transient
     public boolean isWildcard() {
         return ExposureKeyTypeEnum.isWildcard(type);
     }
+    @JsonIgnore
     @Transient
     public boolean isTemplate() {
         return ExposureKeyTypeEnum.isTemplate(type);
@@ -128,43 +116,25 @@ public class ExposureKeyEvent implements AbstractEvent<Long> {
         return tag.equals(tagNames()[idx]);
     }
 
+    @JsonIgnore
     @Transient
     public boolean isInput() {
         return RuleParamTypeEnum.isInput(inputType) || RuleParamTypeEnum.isInputGenerated(inputType);
     }
+    @JsonIgnore
     @Transient
     public boolean isInputGenerated() {
         return RuleParamTypeEnum.isInputGenerated(inputType);
     }
+    @JsonIgnore
     @Transient
     public boolean isOutput() {
         return RuleParamTypeEnum.isOutput(inputType) || RuleParamTypeEnum.isOutputGenerated(inputType);
     }
+    @JsonIgnore
     @Transient
     public boolean isOutputGenerated() {
         return RuleParamTypeEnum.isOutputGenerated(inputType);
-    }
-
-    /**
-     * Helper method
-     * @param value
-     * @return
-     */
-    public static ExposureKeyEvent fromString(String value) throws Exception {
-        return converter.read(ExposureKeyEvent.class, new TextHttpInputMessage(value.getBytes()));
-    }
-
-    public static String toString(ExposureKeyEvent value) throws Exception {
-        ByteArrayOutputStream baos = new ByteArrayOutputStream();
-        converter.write(value, MediaType.APPLICATION_JSON, new TextHttpOutputMessage(baos));
-        return new String(baos.toByteArray());
-    }
-
-    public static CharBuffer toCharBuffer(ExposureKeyEvent value) throws Exception {
-        String sValue = toString(value);
-        CharBuffer valueBuf = CharBuffer.allocate(sValue.length());
-        valueBuf.put(sValue);
-        return valueBuf;
     }
 
     /**

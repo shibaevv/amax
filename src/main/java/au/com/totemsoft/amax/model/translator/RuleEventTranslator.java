@@ -5,6 +5,8 @@ import java.util.Optional;
 
 import org.springframework.stereotype.Component;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 import au.com.totemsoft.amax.dao.RuleEventDao;
 import au.com.totemsoft.amax.model.RuleEvent;
 import au.com.totemsoft.amax.tool.BeanUtils;
@@ -17,13 +19,14 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class RuleEventTranslator extends AbstractEventTranslator<RuleEvent> {
 
+    private final ObjectMapper objectMapper;
     private final RuleEventDao ruleEventDao;
 
     @Override
     public void translateTo(RuleEvent event, long sequence, CharBuffer data) {
         debug(event, sequence, Optional.of(data));
         try {
-            RuleEvent source = RuleEvent.fromString(new String(data.array()));
+            RuleEvent source = objectMapper.readValue(new String(data.array()), RuleEvent.class);
             trace(source, sequence, Optional.empty());
             BeanUtils.copyProperties(source, event);
             final Long ruleId = source.getId();

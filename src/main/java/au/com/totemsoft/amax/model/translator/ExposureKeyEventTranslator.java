@@ -4,8 +4,9 @@ import java.nio.CharBuffer;
 import java.util.List;
 import java.util.Optional;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import au.com.totemsoft.amax.dao.CacheDao;
 import au.com.totemsoft.amax.dao.ExposureKeyEventDao;
@@ -14,17 +15,19 @@ import au.com.totemsoft.amax.model.Context;
 import au.com.totemsoft.amax.model.ExposureKeyEvent;
 import au.com.totemsoft.amax.model.SeriesDataEvent;
 import au.com.totemsoft.amax.tool.BeanUtils;
+import lombok.RequiredArgsConstructor;
 
 /**
  *  Lambda-style API - getting ready for Java 8 Functional Interfaces
  */
 @Component("exposureKeyTranslator")
+@RequiredArgsConstructor
 public class ExposureKeyEventTranslator extends AbstractEventTranslator<ExposureKeyEvent> {
 
-    @Autowired private CacheDao cacheDao;
-
-    @Autowired private ExposureKeyEventDao exposureKeyEventDao;
-    @Autowired private SeriesDataEventDao seriesDataEventDao;
+    private final ObjectMapper objectMapper;
+    private final CacheDao cacheDao;
+    private final ExposureKeyEventDao exposureKeyEventDao;
+    private final SeriesDataEventDao seriesDataEventDao;
 
     @Override
     public void translateTo(ExposureKeyEvent event, long sequence, CharBuffer data) {
@@ -33,7 +36,7 @@ public class ExposureKeyEventTranslator extends AbstractEventTranslator<Exposure
             return;
         }
         try {
-            ExposureKeyEvent source = ExposureKeyEvent.fromString(new String(data.array()));
+            ExposureKeyEvent source = objectMapper.readValue(new String(data.array()), ExposureKeyEvent.class);
             BeanUtils.copyProperties(source, event);
             trace(event, sequence, Optional.empty());
             Long keyId = source.getId();

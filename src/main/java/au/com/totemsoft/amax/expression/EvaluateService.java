@@ -1,6 +1,7 @@
 package au.com.totemsoft.amax.expression;
 
 import java.math.BigDecimal;
+import java.nio.CharBuffer;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -15,6 +16,8 @@ import org.springframework.expression.EvaluationContext;
 import org.springframework.expression.TypeConverter;
 import org.springframework.expression.spel.support.StandardEvaluationContext;
 import org.springframework.stereotype.Component;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import au.com.totemsoft.amax.ServiceException;
 import au.com.totemsoft.amax.model.ExposureKeyEvent;
@@ -35,6 +38,7 @@ public class EvaluateService {
 
     private final ExpressionUtils expressionUtils;
 
+    private final ObjectMapper objectMapper;
     /** A type converter can convert values between different types encountered during expression evaluation. */
     private final TypeConverter typeConverter;
 
@@ -175,7 +179,10 @@ public class EvaluateService {
             //
             // publishing rule result(s) via the Event Publisher
             log.debug("publishing rule #{} result ..", ruleId, outputSd);
-            outputRuleDisruptor.getRingBuffer().publishEvent(ruleEventTranslator, RuleEvent.toCharBuffer(event));
+            String s = objectMapper.writeValueAsString(event);
+            outputRuleDisruptor.getRingBuffer().publishEvent(ruleEventTranslator,
+                CharBuffer.allocate(s.length()).put(s)
+            );
         }
         log.info(".. evaluate rule #{} completed.", ruleId);
     }

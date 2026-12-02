@@ -1,7 +1,5 @@
 package au.com.totemsoft.amax.model;
 
-import java.io.ByteArrayOutputStream;
-import java.nio.CharBuffer;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -17,15 +15,9 @@ import javax.persistence.Table;
 import javax.persistence.Transient;
 
 import org.apache.commons.collections4.CollectionUtils;
-import org.springframework.http.MediaType;
-import org.springframework.http.converter.HttpMessageConverter;
 
-import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.annotation.JsonInclude.Include;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
-import au.com.totemsoft.amax.tool.TextHttpInputMessage;
-import au.com.totemsoft.amax.tool.TextHttpOutputMessage;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -41,16 +33,10 @@ import lombok.ToString;
 @Builder
 @Entity
 @Table(name = "amax_rule")
-@JsonInclude(Include.NON_NULL)
 public class RuleEvent implements AbstractEvent<Long> {
 
     /** ignore @Transient transient properties */
     public static final String[] IGNORE = {"context", "exposureKey"};
-
-    private static HttpMessageConverter<RuleEvent> converter;
-    public static void setConverter(HttpMessageConverter<RuleEvent> converter) {
-        RuleEvent.converter = converter;
-    }
 
     @EqualsAndHashCode.Include
     @JsonProperty
@@ -86,28 +72,6 @@ public class RuleEvent implements AbstractEvent<Long> {
         return inputs == null ? Collections.emptyList() : CollectionUtils.select(inputs, event ->
             event.isOutput() || (generated && event.isOutputGenerated())
         );
-    }
-
-    /**
-     * Helper method
-     * @param value
-     * @return
-     */
-    public static RuleEvent fromString(String value) throws Exception {
-        return converter.read(RuleEvent.class, new TextHttpInputMessage(value.getBytes()));
-    }
-
-    public static String toString(RuleEvent value) throws Exception {
-        ByteArrayOutputStream baos = new ByteArrayOutputStream();
-        converter.write(value, MediaType.APPLICATION_JSON, new TextHttpOutputMessage(baos));
-        return new String(baos.toByteArray());
-    }
-
-    public static CharBuffer toCharBuffer(RuleEvent value) throws Exception {
-        String sValue = toString(value);
-        CharBuffer valueBuf = CharBuffer.allocate(sValue.length());
-        valueBuf.put(sValue);
-        return valueBuf;
     }
 
 }

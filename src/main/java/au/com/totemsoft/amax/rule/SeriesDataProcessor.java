@@ -5,6 +5,8 @@ import java.util.List;
 
 import org.springframework.stereotype.Component;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 import au.com.totemsoft.amax.AbstractProcessor;
 import au.com.totemsoft.amax.model.BatchStore;
 import au.com.totemsoft.amax.model.Context;
@@ -16,12 +18,15 @@ import au.com.totemsoft.amax.tool.ExposureKeyProducer;
 @Component
 public class SeriesDataProcessor extends AbstractProcessor<SeriesDataEvent> {
 
+    private final ObjectMapper objectMapper;
     private final ExposureKeyProducer exposureKeyProducer;
     private BatchStore batchStore = new BatchStore();
 
     public SeriesDataProcessor(
+            ObjectMapper objectMapper,
             ExposureKeyProducer exposureKeyProducer) {
         super("SeriesData Processor");
+        this.objectMapper = objectMapper;
         this.exposureKeyProducer = exposureKeyProducer;
     }
 
@@ -36,12 +41,15 @@ public class SeriesDataProcessor extends AbstractProcessor<SeriesDataEvent> {
             //
             // feed event back to exposureKey processor (has to wrap it as ExposureKeyEvent)
             ExposureKeyEvent wrapper = ExposureKeyEvent.builder()
-                    .id(keyId)
-                    .ruleId(ruleId)
-                    .context(context)
-                    .build();
+                .id(keyId)
+                .ruleId(ruleId)
+                .context(context)
+                .build();
             wrapper.setSeriesData(event);
-            batchStore.put(ruleId, new LongCharBufferPair(keyId, ExposureKeyEvent.toCharBuffer(wrapper)));
+            String s = objectMapper.writeValueAsString(wrapper);
+            batchStore.put(ruleId, new LongCharBufferPair(keyId,
+                CharBuffer.allocate(s.length()).put(s)
+            ));
         }
         //
         if (endOfBatch) {
@@ -57,13 +65,13 @@ public class SeriesDataProcessor extends AbstractProcessor<SeriesDataEvent> {
             else {
                 // no data found
                 ExposureKeyEvent wrapper = ExposureKeyEvent.builder()
-                        .id(keyId)
-                        .ruleId(ruleId)
-                        .context(context)
-                        .build();
+                    .id(keyId)
+                    .ruleId(ruleId)
+                    .context(context)
+                    .build();
                 wrapper.setSeriesData(event);
-                CharBuffer data = ExposureKeyEvent.toCharBuffer(wrapper);
-                exposureKeyProducer.onData(data);
+                String s = objectMapper.writeValueAsString(wrapper);
+                exposureKeyProducer.onData(CharBuffer.allocate(s.length()).put(s));
             }
         }
     }

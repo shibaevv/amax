@@ -1,17 +1,29 @@
-package au.com.totemsoft.amax;
+package au.com.totemsoft.amax.config;
 
-import org.springframework.beans.factory.FactoryBean;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.converter.json.Jackson2ObjectMapperFactoryBean;
 
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.MapperFeature;
+import com.fasterxml.jackson.annotation.JsonInclude.Include;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
 
-public class ObjectMapperFactoryBean implements FactoryBean<ObjectMapper> {
+@Configuration
+public class JacksonConfig {
 
-    public ObjectMapper getObject() throws Exception {
-        final ObjectMapper mapper = new ObjectMapper();
+    @Bean
+    //@Scope(scopeName = ConfigurableBeanFactory.SCOPE_PROTOTYPE)
+    public Jackson2ObjectMapperFactoryBean objectMapperFactoryBean() {
+        Jackson2ObjectMapperFactoryBean factory = new Jackson2ObjectMapperFactoryBean();
+        factory.setSerializationInclusion(Include.NON_NULL);
+        factory.setIndentOutput(true);
+        //factory.setSimpleDateFormat("yyyy-MM-dd");
+        return factory;
+    }
+
+    @Bean
+    public ObjectMapper objectMapper(Jackson2ObjectMapperFactoryBean factory) {
+        final ObjectMapper mapper = factory.getObject();
+        /*
         mapper.configure(JsonParser.Feature.ALLOW_NUMERIC_LEADING_ZEROS, true);
         mapper.disable(MapperFeature.AUTO_DETECT_FIELDS);
         mapper.disable(MapperFeature.AUTO_DETECT_IS_GETTERS);
@@ -28,15 +40,8 @@ public class ObjectMapperFactoryBean implements FactoryBean<ObjectMapper> {
         //mapper.setDateFormat(new java.text.SimpleDateFormat("yyyy-MM-dd"));
         //mapper.setTimeZone(TimeZone.getTimeZone("GMT")); // -Duser.timezone=GMT
         //mapper.setTimeZone(TimeZone.getTimeZone("Australia/Sydney")); // default
+        */
         return mapper;
-    }
-
-    public Class<? extends ObjectMapper> getObjectType() {
-        return ObjectMapper.class;
-    }
-
-    public boolean isSingleton() {
-        return false;
     }
 
 }

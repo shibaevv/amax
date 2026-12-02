@@ -5,6 +5,8 @@ import java.util.Optional;
 
 import org.springframework.stereotype.Component;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 import au.com.totemsoft.amax.dao.ExposureKeyEventDao;
 import au.com.totemsoft.amax.dao.SeriesDataEventDao;
 import au.com.totemsoft.amax.model.ExposureKeyEvent;
@@ -19,6 +21,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class SeriesDataEventTranslator extends AbstractEventTranslator<SeriesDataEvent> {
 
+    private final ObjectMapper objectMapper;
     private final SeriesDataEventDao seriesDataEventDao;
     private final ExposureKeyEventDao exposureKeyEventDao;
 
@@ -26,7 +29,7 @@ public class SeriesDataEventTranslator extends AbstractEventTranslator<SeriesDat
     public void translateTo(SeriesDataEvent event, long sequence, CharBuffer data) {
         debug(event, sequence, Optional.of(data));
         try {
-            SeriesDataEvent source = SeriesDataEvent.fromString(new String(data.array()));
+            SeriesDataEvent source = objectMapper.readValue(new String(data.array()), SeriesDataEvent.class);
             event = BeanUtils.copyProperties(source, event);
             long keyId = source.getKeyId();
             if (keyId > 0L) {

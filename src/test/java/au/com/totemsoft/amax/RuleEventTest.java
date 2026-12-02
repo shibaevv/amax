@@ -15,6 +15,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 import au.com.totemsoft.amax.dao.RuleEventDao;
 import au.com.totemsoft.amax.model.Context;
 import au.com.totemsoft.amax.model.ExposureKeyEvent;
@@ -44,6 +46,8 @@ class RuleEventTest {
 
     @Autowired private DataSource dataSource;
     @Autowired private RuleEventDao ruleEventDao;
+
+    @Autowired private ObjectMapper objectMapper;
 
     @Autowired private JournalProcessor<RuleEvent> journalRuleProcessor;
     @Autowired private JournalProcessor<ExposureKeyEvent> journalExposureKeyProcessor;
@@ -120,8 +124,12 @@ class RuleEventTest {
     // feed rules one by one
     private void runRule(long... ruleIds) throws Exception {
         for (long ruleId : ruleIds) {
-            RuleEvent event = RuleEvent.builder().id(ruleId).context(context).build();
-            ruleProducer.onData(RuleEvent.toCharBuffer(event));
+            RuleEvent event = RuleEvent.builder()
+                .id(ruleId)
+                .context(context)
+                .build();
+            String s = objectMapper.writeValueAsString(event);
+            ruleProducer.onData(CharBuffer.allocate(s.length()).put(s));
             LockSupport.parkNanos(1);
         }
     }
@@ -131,8 +139,12 @@ class RuleEventTest {
         CharBuffer[] rules = new CharBuffer[ruleIds.length];
         int i = 0;
         for (long ruleId : ruleIds) {
-            RuleEvent event = RuleEvent.builder().id(ruleId).context(context).build();
-            rules[i++] = RuleEvent.toCharBuffer(event);
+            RuleEvent event = RuleEvent.builder()
+                .id(ruleId)
+                .context(context)
+                .build();
+            String s = objectMapper.writeValueAsString(event);
+            rules[i++] = CharBuffer.allocate(s.length()).put(s);
             LockSupport.parkNanos(1);
         }
         ruleProducer.onData(rules); // feed rules as batch
