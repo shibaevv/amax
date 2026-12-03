@@ -36,7 +36,7 @@ import lombok.ToString;
 public class ExposureKeyEvent implements AbstractEvent<Long> {
 
     /** ignore @Transient transient properties */
-    public static final String[] IGNORE = {"context", "inputType", "exclude", "seriesData", "children"};
+    public static final String[] IGNORE = {"context", "inputType", "outputKeyId", "exclude", "seriesData", "children"};
 
     private static final String SEPARATOR = ".";
     private static final String SEPARATOR_REGEX = "\\.";
@@ -64,13 +64,13 @@ public class ExposureKeyEvent implements AbstractEvent<Long> {
 
     // from RuleInputEvent
     @JsonProperty
-    @Column(name="input_type")
-    //@Transient
+    @Transient
     private Integer inputType;
 
+    // from RuleInputEvent
     @JsonProperty
-    @Column(name = "output_key_id", nullable = true)
-    private Long outputExposureKeyId;
+    @Transient
+    private Long outputKeyId;
 
     // transient
     @JsonIgnore

@@ -79,15 +79,15 @@ public class EvaluateService {
         log.trace("evaluation inputs: {}", inputs);
         log.trace("evaluation outputs: {}", outputs);
         for (RuleInputEvent output : outputs) {
-            final Long outputExposureKeyId = output.getKeyId();
+            final Long outputKeyId = output.getKeyId();
             // TODO: can be null ???
-            if (outputExposureKeyId == null) {
+            if (outputKeyId == null) {
                 continue;
             }
             ExposureKeyEvent outputEk = null;
             for (Iterator<ExposureKeyEvent> iter = eks.iterator(); iter.hasNext(); ) {
                 ExposureKeyEvent ek = iter.next();
-                if (outputExposureKeyId.equals(ek.getId())) {
+                if (outputKeyId.equals(ek.getId())) {
                     iter.remove();
                     outputEk = ek;
                     break;
@@ -100,7 +100,7 @@ public class EvaluateService {
             if (outputSd == null) {
                 log.debug("No data found for {}, creating new one ..", outputEk);
                 outputSd = SeriesDataEvent.builder()
-                    .keyId(outputExposureKeyId)
+                    .keyId(outputKeyId)
                     .date(outputEk.getContext().getDate())
                     .currency(outputEk.getCurrency())
                     .context(context)
@@ -119,8 +119,8 @@ public class EvaluateService {
                     iter.remove();
                     continue;
                 }
-                // input has marked with outputExposureKeyId
-                if (outputExposureKeyId.equals(input.getOutputExposureKeyId())) {
+                // input has marked with outputKeyId
+                if (outputKeyId.equals(input.getOutputKeyId())) {
                     ExposureKeyEvent inputEk = findMatch(eks, input);
                     if (inputEk != null) {
                         //log.info("1). inputEk: {}", inputEk);
@@ -154,7 +154,7 @@ public class EvaluateService {
             }
             else if (values instanceof SeriesDataEvent) {
                 SeriesDataEvent sd = (SeriesDataEvent) values;
-                if (outputExposureKeyId == sd.getKeyId()) {
+                if (outputKeyId == sd.getKeyId()) {
                     newExposure = sd.getExposure();
                     break;
                 }

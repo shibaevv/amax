@@ -5,12 +5,12 @@ SET AUTOCOMMIT OFF;
 BEGIN TRANSACTION;
 
 INSERT INTO series_data_key
-  (key_name, key_title, key_type, input_type, output_key_id, currency_code)
+  (key_name, key_title, key_type, currency_code)
 SELECT * FROM (VALUES
-  ('I1', 'Raw Key 01', 'R', null, null, 'AUD'),
-  ('I2', 'Raw Key 02', 'R', null, null, 'AUD'),
-  ('O1', 'Agg Key 01', 'A', null, null, 'AUD'),
-  ('O2', 'Agg Key 02', 'A', null, null, 'AUD')
+  ('I1', 'Raw Key 01', 'R', 'AUD'),
+  ('I2', 'Raw Key 02', 'R', 'AUD'),
+  ('O1', 'Agg Key 01', 'A', 'AUD'),
+  ('O2', 'Agg Key 02', 'A', 'AUD')
 ) WHERE NOT EXISTS (SELECT 1 FROM series_data_key);
 
 INSERT INTO amax_rule
@@ -23,11 +23,11 @@ SELECT * FROM (VALUES
 INSERT INTO amax_rule_input
   (name, rule_id, param_type_id, key_id, output_key_id)
 SELECT * FROM (VALUES
-  ('I1 name', 1, 1, 1, 3),
-  ('I2 name', 1, 1, 2, 3),
+  ('I1 name', 1, 1, 1, null),
+  ('I2 name', 1, 1, 2, null),
   ('O1 name', 1, 2, 3, 3),
-  ('I1 name', 2, 1, 1, 4),
-  ('I2 name', 2, 1, 2, 4),
+  ('I1 name', 2, 1, 1, null),
+  ('I2 name', 2, 1, 2, null),
   ('O2 name', 2, 2, 4, 4)
 ) WHERE NOT EXISTS (SELECT 1 FROM amax_rule_input);
 

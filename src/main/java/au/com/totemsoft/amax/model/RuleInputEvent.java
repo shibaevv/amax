@@ -45,17 +45,17 @@ public class RuleInputEvent implements AbstractEvent<Long> {
     @JsonProperty
     private long ruleId;
 
-    @Column(name = "key_id", nullable = true)
+    @Column(name="param_type_id")
+    @JsonProperty
+    private int paramType;
+
+    @Column(name = "key_id")
     @JsonProperty
     private Long keyId;
 
     @Column(name = "output_key_id", nullable = true)
     @JsonProperty
-    private Long outputExposureKeyId;
-
-    @Column(name="param_type_id")
-    @JsonProperty
-    private int paramType;
+    private Long outputKeyId;
 
     @Transient
     public boolean isInput() {

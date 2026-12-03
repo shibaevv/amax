@@ -207,21 +207,21 @@ public class TemplateContext {
         //
         List<Object> result = new ArrayList<>();
         for (String tag : tags) {
-            Long outputExposureKeyId = 0L;
+            Long outputKeyId = 0L;
             List<ExposureKeyEvent> tagEks = new ArrayList<>();
             for (Iterator<ExposureKeyEvent> iter = fArguments.iterator(); iter.hasNext(); ) {
                 ExposureKeyEvent ek = iter.next();
                 if (ek.containTag(idx, tag)) {
-                    outputExposureKeyId = ek.getOutputExposureKeyId();
+                    outputKeyId = ek.getOutputKeyId();
                     tagEks.add(ek);
                     iter.remove();
                 }
             }
             try {
                 BigDecimal exposure = (BigDecimal) f.invoke(null, new Object[] {tagEks.toArray()});
-                if (outputExposureKeyId != null) {
+                if (outputKeyId != null) {
                     SeriesDataEvent outputSd = SeriesDataEvent.builder()
-                        .keyId(outputExposureKeyId)
+                        .keyId(outputKeyId)
                         //.date(outputEk.getContext().getDate())
                         //.currency(outputEk.getCurrency())
 //                        .context(context)

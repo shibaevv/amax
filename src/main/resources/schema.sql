@@ -20,11 +20,8 @@ create table if not exists series_data_key (
   key_name varchar(64) not null,
   key_title varchar(255),
   key_type char(1) not null,
-  input_type int,
-  output_key_id bigint,
   currency_code char(3) not null,
-  constraint series_data_key_fk1 foreign key (output_key_id) references series_data_key (key_id),
-  constraint series_data_key_fk2 foreign key (currency_code) references currency (currency_code),
+  constraint series_data_key_fk1 foreign key (currency_code) references currency (currency_code),
   primary key (key_id)
 );
 create unique index if not exists series_data_key_uk1 on series_data_key (key_name);
