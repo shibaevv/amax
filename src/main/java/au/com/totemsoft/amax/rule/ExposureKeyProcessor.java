@@ -9,8 +9,6 @@ import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-
 import au.com.totemsoft.amax.AbstractProcessor;
 import au.com.totemsoft.amax.model.BatchStore;
 import au.com.totemsoft.amax.model.Context;
@@ -18,6 +16,7 @@ import au.com.totemsoft.amax.model.ExposureKeyEvent;
 import au.com.totemsoft.amax.model.LongCharBufferPair;
 import au.com.totemsoft.amax.model.RuleEvent;
 import au.com.totemsoft.amax.model.SeriesDataEvent;
+import au.com.totemsoft.amax.tool.JsonHelper;
 import au.com.totemsoft.amax.tool.RuleProducer;
 import au.com.totemsoft.amax.tool.SeriesDataProducer;
 import lombok.extern.log4j.Log4j2;
@@ -26,19 +25,20 @@ import lombok.extern.log4j.Log4j2;
 @Log4j2
 public class ExposureKeyProcessor extends AbstractProcessor<ExposureKeyEvent> {
 
-    private final ObjectMapper objectMapper;
+    private final JsonHelper jsonHelper;
     private final RuleProducer ruleProducer;
     private final SeriesDataProducer seriesDataProducer;
-    private BatchStore batchStore = new BatchStore();
+    private final BatchStore batchStore;
 
     public ExposureKeyProcessor(
-            ObjectMapper objectMapper,
+            JsonHelper jsonHelper,
             @Qualifier("ruleProducer") RuleProducer ruleProducer,
             SeriesDataProducer seriesDataProducer) {
         super("ExposureKey Processor");
-        this.objectMapper = objectMapper;
+        this.jsonHelper = jsonHelper;
         this.ruleProducer = ruleProducer;
         this.seriesDataProducer = seriesDataProducer;
+        this.batchStore = new BatchStore();
     }
 
     @Override
@@ -61,20 +61,14 @@ public class ExposureKeyProcessor extends AbstractProcessor<ExposureKeyEvent> {
                 .id(ruleId)
                 .exposureKey(event)
                 .build();
-            String s = objectMapper.writeValueAsString(r);
-            batchStore.put(ruleId, new LongCharBufferPair(keyId,
-                CharBuffer.allocate(s.length()).put(s)
-            ));
+            batchStore.put(ruleId, new LongCharBufferPair(keyId, jsonHelper.toCharBuffer(r)));
             if (CollectionUtils.isNotEmpty(event.getChildren())) {
                 for (ExposureKeyEvent item : event.getChildren()) {
                     r = RuleEvent.builder()
                         .id(ruleId)
                         .exposureKey(item)
                         .build();
-                    s = objectMapper.writeValueAsString(r);
-                    batchStore.put(ruleId, new LongCharBufferPair(keyId,
-                        CharBuffer.allocate(s.length()).put(s)
-                    ));
+                    batchStore.put(ruleId, new LongCharBufferPair(keyId, jsonHelper.toCharBuffer(r)));
                 }
             }
             if (endOfBatch) {
@@ -95,8 +89,7 @@ public class ExposureKeyProcessor extends AbstractProcessor<ExposureKeyEvent> {
                     outputSd.setRuleId(ruleId);
                     outputSd.setContext(context);
                     //info(outputSd, sequence, endOfBatch);
-                    s = objectMapper.writeValueAsString(outputSd);
-                    values.add(CharBuffer.allocate(s.length()).put(s));
+                    values.add(jsonHelper.toCharBuffer(outputSd));
                 }
                 seriesDataProducer.onData(values.toArray(new CharBuffer[0]));
             }
@@ -105,17 +98,14 @@ public class ExposureKeyProcessor extends AbstractProcessor<ExposureKeyEvent> {
             // copy seriesData (stored in dependent)
             List<LongCharBufferPair> items = batchStore.get(ruleId);
             for (LongCharBufferPair item : items) {
-                RuleEvent r = objectMapper.readValue(new String(item.getValue().array()), RuleEvent.class);
+                RuleEvent r = jsonHelper.fromCharBuffer(item.getValue(), RuleEvent.class);
                 ExposureKeyEvent ek = r.getExposureKey();
                 if (keyId.equals(ek.getId())) {
                     SeriesDataEvent sd = event.getSeriesData();
                     if (sd != null && sd.getId() != null) {
                         ek.setSeriesData(sd);
                     }
-                    String s = objectMapper.writeValueAsString(r);
-                    item.setValue(
-                        CharBuffer.allocate(s.length()).put(s)
-                    );
+                    item.setValue(jsonHelper.toCharBuffer(r));
                     //log(ek, sequence, endOfBatch);
                     break;
                 }

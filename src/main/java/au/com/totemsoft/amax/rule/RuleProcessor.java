@@ -7,8 +7,6 @@ import java.util.List;
 import org.springframework.cache.Cache.ValueWrapper;
 import org.springframework.stereotype.Component;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-
 import au.com.totemsoft.amax.AbstractProcessor;
 import au.com.totemsoft.amax.dao.CacheDao;
 import au.com.totemsoft.amax.expression.EvaluateService;
@@ -17,22 +15,23 @@ import au.com.totemsoft.amax.model.ExposureKeyEvent;
 import au.com.totemsoft.amax.model.RuleEvent;
 import au.com.totemsoft.amax.model.RuleInputEvent;
 import au.com.totemsoft.amax.tool.ExposureKeyProducer;
+import au.com.totemsoft.amax.tool.JsonHelper;
 
 @Component
 public class RuleProcessor extends AbstractProcessor<RuleEvent> {
 
-    private final ObjectMapper objectMapper;
+    private final JsonHelper jsonHelper;
     private final ExposureKeyProducer exposureKeyProducer;
     private final EvaluateService evaluateService;
     private final CacheDao cacheDao;
 
     public RuleProcessor(
-            ObjectMapper objectMapper,
+            JsonHelper jsonHelper,
             ExposureKeyProducer exposureKeyProducer,
             EvaluateService evaluateService,
             CacheDao cacheDao) {
         super("Rule Processor");
-        this.objectMapper = objectMapper;
+        this.jsonHelper = jsonHelper;
         this.exposureKeyProducer = exposureKeyProducer;
         this.evaluateService = evaluateService;
         this.cacheDao = cacheDao;
@@ -82,8 +81,7 @@ public class RuleProcessor extends AbstractProcessor<RuleEvent> {
                 .context(context)
                 .build();
             ek.setInputType(item.getParamType());
-            String s = objectMapper.writeValueAsString(ek);
-            exposureKeys[i++] = CharBuffer.allocate(s.length()).put(s);
+            exposureKeys[i++] = jsonHelper.toCharBuffer(ek);
         }
         exposureKeyProducer.onData(exposureKeys);
     }

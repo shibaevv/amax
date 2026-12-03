@@ -10,23 +10,30 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import au.com.totemsoft.amax.dao.RuleEventDao;
 import au.com.totemsoft.amax.model.RuleEvent;
 import au.com.totemsoft.amax.tool.BeanUtils;
-import lombok.RequiredArgsConstructor;
+import au.com.totemsoft.amax.tool.JsonHelper;
 
 /**
  *  Lambda-style API - getting ready for Java 8 Functional Interfaces
  */
 @Component("ruleTranslator")
-@RequiredArgsConstructor
 public class RuleEventTranslator extends AbstractEventTranslator<RuleEvent> {
 
-    private final ObjectMapper objectMapper;
+    private final JsonHelper jsonHelper;
     private final RuleEventDao ruleEventDao;
+
+    public RuleEventTranslator(
+            JsonHelper jsonHelper,
+            RuleEventDao ruleEventDao) {
+        super();
+        this.jsonHelper = jsonHelper;
+        this.ruleEventDao = ruleEventDao;
+    }
 
     @Override
     public void translateTo(RuleEvent event, long sequence, CharBuffer data) {
         debug(event, sequence, Optional.of(data));
         try {
-            RuleEvent source = objectMapper.readValue(new String(data.array()), RuleEvent.class);
+            RuleEvent source = jsonHelper.fromCharBuffer(data, RuleEvent.class);
             trace(source, sequence, Optional.empty());
             BeanUtils.copyProperties(source, event);
             final Long ruleId = source.getId();

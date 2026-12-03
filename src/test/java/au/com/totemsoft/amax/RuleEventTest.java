@@ -6,8 +6,6 @@ import java.time.ZoneId;
 import java.util.Date;
 import java.util.concurrent.locks.LockSupport;
 
-import javax.sql.DataSource;
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,9 +13,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-
-import au.com.totemsoft.amax.dao.RuleEventDao;
 import au.com.totemsoft.amax.model.Context;
 import au.com.totemsoft.amax.model.ExposureKeyEvent;
 import au.com.totemsoft.amax.model.RuleEvent;
@@ -27,6 +22,7 @@ import au.com.totemsoft.amax.rule.RulePostProcessor;
 import au.com.totemsoft.amax.rule.RuleProcessor;
 import au.com.totemsoft.amax.rule.SeriesDataProcessor;
 import au.com.totemsoft.amax.tool.ExposureKeyDisruptor;
+import au.com.totemsoft.amax.tool.JsonHelper;
 import au.com.totemsoft.amax.tool.RuleDisruptor;
 import au.com.totemsoft.amax.tool.RuleProducer;
 import au.com.totemsoft.amax.tool.SeriesDataDisruptor;
@@ -44,10 +40,10 @@ class RuleEventTest {
     @Value("${db.url}")
     private String dbUrl;
 
-    @Autowired private DataSource dataSource;
-    @Autowired private RuleEventDao ruleEventDao;
+    //@Autowired private DataSource dataSource;
+    //@Autowired private RuleEventDao ruleEventDao;
 
-    @Autowired private ObjectMapper objectMapper;
+    @Autowired private JsonHelper jsonHelper;
 
     @Autowired private JournalProcessor<RuleEvent> journalRuleProcessor;
     @Autowired private JournalProcessor<ExposureKeyEvent> journalExposureKeyProcessor;
@@ -128,8 +124,7 @@ class RuleEventTest {
                 .id(ruleId)
                 .context(context)
                 .build();
-            String s = objectMapper.writeValueAsString(event);
-            ruleProducer.onData(CharBuffer.allocate(s.length()).put(s));
+            ruleProducer.onData(jsonHelper.toCharBuffer(event));
             LockSupport.parkNanos(1);
         }
     }
@@ -143,8 +138,7 @@ class RuleEventTest {
                 .id(ruleId)
                 .context(context)
                 .build();
-            String s = objectMapper.writeValueAsString(event);
-            rules[i++] = CharBuffer.allocate(s.length()).put(s);
+            rules[i++] = jsonHelper.toCharBuffer(event);
             LockSupport.parkNanos(1);
         }
         ruleProducer.onData(rules); // feed rules as batch

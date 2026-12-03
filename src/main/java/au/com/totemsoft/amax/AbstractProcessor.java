@@ -1,7 +1,6 @@
 package au.com.totemsoft.amax;
 
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.http.converter.HttpMessageConverter;
 
 import com.lmax.disruptor.EventHandler;
 
@@ -17,12 +16,6 @@ public abstract class AbstractProcessor<T> implements EventHandler<T> {
     private static final String MESSAGE = "{}:[Thread #{}]:{}, {} {}";
 
     private final String name;
-
-    protected HttpMessageConverter<T> converter;
-
-    public void setConverter(HttpMessageConverter<T> converter) {
-        this.converter = converter;
-    }
 
     protected AbstractProcessor(String name) {
         this.name = StringUtils.leftPad(name, 25);

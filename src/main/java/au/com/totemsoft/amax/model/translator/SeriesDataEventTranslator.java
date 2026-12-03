@@ -12,24 +12,33 @@ import au.com.totemsoft.amax.dao.SeriesDataEventDao;
 import au.com.totemsoft.amax.model.ExposureKeyEvent;
 import au.com.totemsoft.amax.model.SeriesDataEvent;
 import au.com.totemsoft.amax.tool.BeanUtils;
-import lombok.RequiredArgsConstructor;
+import au.com.totemsoft.amax.tool.JsonHelper;
 
 /**
  *  Lambda-style API - getting ready for Java 8 Functional Interfaces
  */
 @Component("seriesDataTranslator")
-@RequiredArgsConstructor
 public class SeriesDataEventTranslator extends AbstractEventTranslator<SeriesDataEvent> {
 
-    private final ObjectMapper objectMapper;
+    private final JsonHelper jsonHelper;
     private final SeriesDataEventDao seriesDataEventDao;
     private final ExposureKeyEventDao exposureKeyEventDao;
+
+    public SeriesDataEventTranslator(
+            JsonHelper jsonHelper,
+            SeriesDataEventDao seriesDataEventDao,
+            ExposureKeyEventDao exposureKeyEventDao) {
+        super();
+        this.jsonHelper = jsonHelper;
+        this.seriesDataEventDao = seriesDataEventDao;
+        this.exposureKeyEventDao = exposureKeyEventDao;
+    }
 
     @Override
     public void translateTo(SeriesDataEvent event, long sequence, CharBuffer data) {
         debug(event, sequence, Optional.of(data));
         try {
-            SeriesDataEvent source = objectMapper.readValue(new String(data.array()), SeriesDataEvent.class);
+            SeriesDataEvent source = jsonHelper.fromCharBuffer(data, SeriesDataEvent.class);
             event = BeanUtils.copyProperties(source, event);
             long keyId = source.getKeyId();
             if (keyId > 0L) {

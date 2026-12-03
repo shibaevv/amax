@@ -15,19 +15,30 @@ import au.com.totemsoft.amax.model.Context;
 import au.com.totemsoft.amax.model.ExposureKeyEvent;
 import au.com.totemsoft.amax.model.SeriesDataEvent;
 import au.com.totemsoft.amax.tool.BeanUtils;
-import lombok.RequiredArgsConstructor;
+import au.com.totemsoft.amax.tool.JsonHelper;
 
 /**
  *  Lambda-style API - getting ready for Java 8 Functional Interfaces
  */
 @Component("exposureKeyTranslator")
-@RequiredArgsConstructor
 public class ExposureKeyEventTranslator extends AbstractEventTranslator<ExposureKeyEvent> {
 
-    private final ObjectMapper objectMapper;
+    private final JsonHelper jsonHelper;
     private final CacheDao cacheDao;
     private final ExposureKeyEventDao exposureKeyEventDao;
     private final SeriesDataEventDao seriesDataEventDao;
+
+    public ExposureKeyEventTranslator(
+            JsonHelper jsonHelper,
+            CacheDao cacheDao,
+            ExposureKeyEventDao exposureKeyEventDao,
+            SeriesDataEventDao seriesDataEventDao) {
+        super();
+        this.jsonHelper = jsonHelper;
+        this.cacheDao = cacheDao;
+        this.exposureKeyEventDao = exposureKeyEventDao;
+        this.seriesDataEventDao = seriesDataEventDao;
+    }
 
     @Override
     public void translateTo(ExposureKeyEvent event, long sequence, CharBuffer data) {
@@ -36,7 +47,7 @@ public class ExposureKeyEventTranslator extends AbstractEventTranslator<Exposure
             return;
         }
         try {
-            ExposureKeyEvent source = objectMapper.readValue(new String(data.array()), ExposureKeyEvent.class);
+            ExposureKeyEvent source = jsonHelper.fromCharBuffer(data, ExposureKeyEvent.class);
             BeanUtils.copyProperties(source, event);
             trace(event, sequence, Optional.empty());
             Long keyId = source.getId();

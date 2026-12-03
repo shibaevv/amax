@@ -5,10 +5,13 @@ import java.util.Optional;
 
 import com.lmax.disruptor.EventTranslatorOneArg;
 
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
 @Log4j2
-/*public*/ abstract class AbstractEventTranslator<T> implements EventTranslatorOneArg<T, CharBuffer> {
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+abstract class AbstractEventTranslator<T> implements EventTranslatorOneArg<T, CharBuffer> {
 
     private static final String MESSAGE = "[Thread #{}]:{}, {}, {}";
 
