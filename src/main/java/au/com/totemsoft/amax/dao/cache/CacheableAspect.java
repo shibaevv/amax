@@ -6,7 +6,6 @@ import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.annotation.Pointcut;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.Cache;
 import org.springframework.cache.Cache.ValueWrapper;
 import org.springframework.context.ApplicationContextException;
@@ -17,21 +16,17 @@ import au.com.totemsoft.amax.dao.cache.NamedCache.SeriesDataEventCache;
 import au.com.totemsoft.amax.model.Context;
 import au.com.totemsoft.amax.model.ExposureKeyEvent;
 import au.com.totemsoft.amax.model.SeriesDataEvent;
+import lombok.RequiredArgsConstructor;
 
 /**
  * Cache all current entities (@see org.springframework.cache.annotation.Cacheable)
  */
 @Aspect
+@RequiredArgsConstructor
 public class CacheableAspect {
 
-    /** spring cacheManager */
-    @Autowired private CacheDao cacheDao;
+    private final CacheDao cacheDao;
 
-    /**
-     * Helper method
-     * @param access
-     * @return
-     */
     private Cache getCache(String cacheName) {
         final Cache cache = cacheDao.getCache(cacheName);
         if (cache != null) {

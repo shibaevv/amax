@@ -33,7 +33,7 @@ import lombok.ToString;
 public class SeriesDataEvent implements AbstractEvent<Long> {
 
     /** ignore @Transient transient properties */
-    public static final String[] IGNORE = {"context", "ruleId"};
+    public static final String[] IGNORE = {"context"};
 
     @EqualsAndHashCode.Include
     @JsonProperty
@@ -62,10 +62,6 @@ public class SeriesDataEvent implements AbstractEvent<Long> {
     @JsonProperty
     @Column(name = "series_data_date", nullable = false)
     private Date date;
-
-    @JsonProperty
-    @Transient
-    private Long ruleId;
 
     @JsonProperty
     @Transient

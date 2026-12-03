@@ -22,4 +22,7 @@ public class Context {
     @JsonProperty
     private Date date;
 
+    @JsonProperty
+    private long ruleId;
+
 }

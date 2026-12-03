@@ -46,7 +46,7 @@ public class ExposureKeyProcessor extends AbstractProcessor<ExposureKeyEvent> {
         final Long keyId = event.getId();
         final Context context = event.getContext();
         final Date date = context.getDate();
-        final Long ruleId = event.getRuleId();
+        final long ruleId = context.getRuleId();
         // constant
         if (keyId == null) {
             trace(event, sequence, endOfBatch);
@@ -59,6 +59,7 @@ public class ExposureKeyProcessor extends AbstractProcessor<ExposureKeyEvent> {
             trace(event, sequence, endOfBatch);
             RuleEvent r = RuleEvent.builder()
                 .id(ruleId)
+                .context(context)
                 .exposureKey(event)
                 .build();
             batchStore.put(ruleId, new LongCharBufferPair(keyId, jsonHelper.toCharBuffer(r)));
@@ -66,6 +67,7 @@ public class ExposureKeyProcessor extends AbstractProcessor<ExposureKeyEvent> {
                 for (ExposureKeyEvent item : event.getChildren()) {
                     r = RuleEvent.builder()
                         .id(ruleId)
+                        .context(context)
                         .exposureKey(item)
                         .build();
                     batchStore.put(ruleId, new LongCharBufferPair(keyId, jsonHelper.toCharBuffer(r)));
@@ -85,9 +87,8 @@ public class ExposureKeyProcessor extends AbstractProcessor<ExposureKeyEvent> {
                         .keyId(key)
                         .date(date)
                         //.currency(outputEk.getCurrency())
+                        .context(context)
                         .build();
-                    outputSd.setRuleId(ruleId);
-                    outputSd.setContext(context);
                     //info(outputSd, sequence, endOfBatch);
                     values.add(jsonHelper.toCharBuffer(outputSd));
                 }

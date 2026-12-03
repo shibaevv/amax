@@ -77,7 +77,6 @@ public class RuleProcessor extends AbstractProcessor<RuleEvent> {
             //log(item, i, false);
             ExposureKeyEvent ek = ExposureKeyEvent.builder()
                 .id(item.getKeyId())
-                .ruleId(ruleId)
                 .context(context)
                 .build();
             ek.setInputType(item.getParamType());
@@ -90,7 +89,8 @@ public class RuleProcessor extends AbstractProcessor<RuleEvent> {
     private void store(ExposureKeyEvent event, long sequence, boolean endOfBatch) throws Exception {
         debug(event, sequence, endOfBatch);
         if (event.getSeriesData() != null) debug(event.getSeriesData(), sequence, endOfBatch);
-        final long ruleId = event.getRuleId();
+        final Context context = event.getContext();
+        final long ruleId = context.getRuleId();
         final ValueWrapper value = cacheDao.getRuleExposureKeyStore().get(ruleId);
         final List<ExposureKeyEvent> exposureKeys;
         if (value == null) {

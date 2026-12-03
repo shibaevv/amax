@@ -8,14 +8,14 @@ import com.fasterxml.jackson.annotation.JsonInclude.Include;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 @Configuration
-public class JacksonConfig {
+public class JsonConfig {
 
     @Bean
     //@Scope(scopeName = ConfigurableBeanFactory.SCOPE_PROTOTYPE)
     public Jackson2ObjectMapperFactoryBean objectMapperFactoryBean() {
         Jackson2ObjectMapperFactoryBean factory = new Jackson2ObjectMapperFactoryBean();
         factory.setSerializationInclusion(Include.NON_NULL);
-        factory.setIndentOutput(true);
+        factory.setIndentOutput(false);
         //factory.setSimpleDateFormat("yyyy-MM-dd");
         return factory;
     }

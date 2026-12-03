@@ -1,5 +1,6 @@
 package au.com.totemsoft.amax;
 
+import java.io.IOException;
 import java.nio.CharBuffer;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -8,10 +9,12 @@ import java.util.concurrent.locks.LockSupport;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.test.context.TestConstructor;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
 
 import au.com.totemsoft.amax.model.Context;
 import au.com.totemsoft.amax.model.ExposureKeyEvent;
@@ -26,6 +29,7 @@ import au.com.totemsoft.amax.tool.JsonHelper;
 import au.com.totemsoft.amax.tool.RuleDisruptor;
 import au.com.totemsoft.amax.tool.RuleProducer;
 import au.com.totemsoft.amax.tool.SeriesDataDisruptor;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
 //
@@ -34,35 +38,38 @@ import lombok.extern.log4j.Log4j2;
 @SpringJUnitConfig(locations = {"classpath:spring/ruleEvent.test.xml"})
 @Sql(scripts = "classpath:ruleEvent.sql")
 //@ActiveProfiles(profiles = "")
+@RequiredArgsConstructor
+@TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
 @Log4j2
 class RuleEventTest {
 
     @Value("${db.url}")
     private String dbUrl;
 
-    //@Autowired private DataSource dataSource;
-    //@Autowired private RuleEventDao ruleEventDao;
+    //private final DataSource dataSource;
+    //private final RuleEventDao ruleEventDao;
 
-    @Autowired private JsonHelper jsonHelper;
+    private final JsonHelper jsonHelper;
 
-    @Autowired private JournalProcessor<RuleEvent> journalRuleProcessor;
-    @Autowired private JournalProcessor<ExposureKeyEvent> journalExposureKeyProcessor;
-    @Autowired private JournalProcessor<SeriesDataEvent> journalSerieDataProcessor;
+    private final JournalProcessor<RuleEvent> journalRuleProcessor;
+    private final JournalProcessor<ExposureKeyEvent> journalExposureKeyProcessor;
+    private final JournalProcessor<SeriesDataEvent> journalSerieDataProcessor;
 
-    @Autowired private RuleDisruptor ruleDisruptor;
-    @Autowired private RuleProducer ruleProducer;
-    @Autowired private RuleProcessor ruleProcessor;
+    private final RuleDisruptor ruleDisruptor;
+    private final RuleProducer ruleProducer;
+    private final RuleProcessor ruleProcessor;
 
-    @Autowired private ExposureKeyDisruptor exposureKeyDisruptor;
-    @Autowired private ExposureKeyProcessor exposureKeyProcessor;
+    private final ExposureKeyDisruptor exposureKeyDisruptor;
+    private final ExposureKeyProcessor exposureKeyProcessor;
 
-    @Autowired private SeriesDataDisruptor seriesDataDisruptor;
-    @Autowired private SeriesDataProcessor seriesDataProcessor;
+    private final SeriesDataDisruptor seriesDataDisruptor;
+    private final SeriesDataProcessor seriesDataProcessor;
 
-    @Autowired private RuleDisruptor outputRuleDisruptor;
-    @Autowired private RulePostProcessor rulePostProcessor;
+    private final RuleDisruptor outputRuleDisruptor;
+    private final RulePostProcessor rulePostProcessor;
 
-    private Context context;
+    // #SUM( #I1, #I2 ), #MULT( #I1, #I2 )
+    private final long[] ruleIds = {1L, 2L};
 
     private Date latestDate() {
         final LocalDate date = LocalDate.now().minusDays(1);
@@ -106,20 +113,22 @@ class RuleEventTest {
     }
 
     @Test
-    public final void test() throws Exception {
-        context = Context.builder()
-            .date(latestDate())
-            .build();
-
-        runRule(1L); // #SUM( #I1, #I2 )
-
+    //@ParameterizedTest
+    //@ValueSource(longs = ruleIds)
+    public final void test() throws IOException {
+        runRule(ruleIds);
+        //runRuleBatch(ruleIds);
         // wait until rule processing finish (or debug activities)
         System.in.read();
     }
 
     // feed rules one by one
-    private void runRule(long... ruleIds) throws Exception {
+    private void runRule(long... ruleIds) throws JsonProcessingException {
         for (long ruleId : ruleIds) {
+            final Context context = Context.builder()
+                .date(latestDate())
+                .ruleId(ruleId)
+                .build();
             RuleEvent event = RuleEvent.builder()
                 .id(ruleId)
                 .context(context)
@@ -130,18 +139,22 @@ class RuleEventTest {
     }
 
     // feed rules as batch
-    private void runRuleBatch(long... ruleIds) throws Exception {
+    private void runRuleBatch(long... ruleIds) throws JsonProcessingException {
         CharBuffer[] rules = new CharBuffer[ruleIds.length];
         int i = 0;
         for (long ruleId : ruleIds) {
+            final Context context = Context.builder()
+                .date(latestDate())
+                .ruleId(ruleId)
+                .build();
             RuleEvent event = RuleEvent.builder()
                 .id(ruleId)
                 .context(context)
                 .build();
             rules[i++] = jsonHelper.toCharBuffer(event);
-            LockSupport.parkNanos(1);
         }
         ruleProducer.onData(rules); // feed rules as batch
+        LockSupport.parkNanos(1);
     }
 
 }

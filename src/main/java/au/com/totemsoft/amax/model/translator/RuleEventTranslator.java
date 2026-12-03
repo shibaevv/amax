@@ -5,8 +5,6 @@ import java.util.Optional;
 
 import org.springframework.stereotype.Component;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-
 import au.com.totemsoft.amax.dao.RuleEventDao;
 import au.com.totemsoft.amax.model.RuleEvent;
 import au.com.totemsoft.amax.tool.BeanUtils;

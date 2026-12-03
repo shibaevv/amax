@@ -224,6 +224,7 @@ public class TemplateContext {
                         .keyId(outputExposureKeyId)
                         //.date(outputEk.getContext().getDate())
                         //.currency(outputEk.getCurrency())
+//                        .context(context)
                         .build();
                     outputSd.setExposure(exposure);
                     result.add(outputSd);

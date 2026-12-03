@@ -20,6 +20,7 @@ import org.springframework.stereotype.Component;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import au.com.totemsoft.amax.ServiceException;
+import au.com.totemsoft.amax.model.Context;
 import au.com.totemsoft.amax.model.ExposureKeyEvent;
 import au.com.totemsoft.amax.model.RuleEvent;
 import au.com.totemsoft.amax.model.RuleInputEvent;
@@ -67,9 +68,10 @@ public class EvaluateService {
 
     @PerformanceAccess
     public void evaluate(RuleEvent event, List<ExposureKeyEvent> eks) throws Exception {
-        final long ruleId = event.getId();
+        final Context context = event.getContext();
+        final long ruleId = context.getRuleId();
         final String expression = event.getExpression();
-        final EvaluationContext context = getEvaluationContext(expression);
+        final EvaluationContext evaluationContext = getEvaluationContext(expression);
         log.info("evaluate rule #{} [{}] started ..", ruleId, expression);
         //
         final Collection<RuleInputEvent> inputs = event.inputs(false);
@@ -101,6 +103,7 @@ public class EvaluateService {
                     .keyId(outputExposureKeyId)
                     .date(outputEk.getContext().getDate())
                     .currency(outputEk.getCurrency())
+                    .context(context)
                     .build();
                 outputEk.setSeriesData(outputSd);
             }
@@ -140,7 +143,7 @@ public class EvaluateService {
             outputSd.setBaseCurrency(baseCurrency);
             //
             log.info("evaluation parameters: {}", parameters);
-            final Object values = expressionUtils.evaluate(context, expression, parameters, Object.class);
+            final Object values = expressionUtils.evaluate(evaluationContext, expression, parameters, Object.class);
             BigDecimal newExposure = null;
             if (values == null) {
                 log.warn("Evaluation return: [null]");

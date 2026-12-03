@@ -33,7 +33,7 @@ public class SeriesDataProcessor extends AbstractProcessor<SeriesDataEvent> {
     @Override
     public void onEvent(SeriesDataEvent event, long sequence, boolean endOfBatch) throws Exception {
         final Context context = event.getContext();
-        final Long ruleId = event.getRuleId();
+        final Long ruleId = context.getRuleId();
         final Long keyId = event.getKeyId();
         // non-empty object
         if (event.getId() != null/* && event.getId() > 0L*/) {
@@ -42,7 +42,6 @@ public class SeriesDataProcessor extends AbstractProcessor<SeriesDataEvent> {
             // feed event back to exposureKey processor (has to wrap it as ExposureKeyEvent)
             ExposureKeyEvent wrapper = ExposureKeyEvent.builder()
                 .id(keyId)
-                .ruleId(ruleId)
                 .context(context)
                 .build();
             wrapper.setSeriesData(event);
@@ -63,7 +62,6 @@ public class SeriesDataProcessor extends AbstractProcessor<SeriesDataEvent> {
                 // no data found
                 ExposureKeyEvent wrapper = ExposureKeyEvent.builder()
                     .id(keyId)
-                    .ruleId(ruleId)
                     .context(context)
                     .build();
                 wrapper.setSeriesData(event);
