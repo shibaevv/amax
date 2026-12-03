@@ -207,12 +207,12 @@ public class TemplateContext {
         //
         List<Object> result = new ArrayList<>();
         for (String tag : tags) {
-            Long outputKeyId = 0L;
+            Long outputKeyId = null;
             List<ExposureKeyEvent> tagEks = new ArrayList<>();
             for (Iterator<ExposureKeyEvent> iter = fArguments.iterator(); iter.hasNext(); ) {
                 ExposureKeyEvent ek = iter.next();
                 if (ek.containTag(idx, tag)) {
-                    outputKeyId = ek.getOutputKeyId();
+                    outputKeyId = ek.getId();
                     tagEks.add(ek);
                     iter.remove();
                 }

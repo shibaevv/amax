@@ -53,10 +53,6 @@ public class RuleInputEvent implements AbstractEvent<Long> {
     @JsonProperty
     private Long keyId;
 
-    @Column(name = "output_key_id", nullable = true)
-    @JsonProperty
-    private Long outputKeyId;
-
     @Transient
     public boolean isInput() {
         return RuleParamTypeEnum.isInput(paramType);

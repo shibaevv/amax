@@ -55,10 +55,8 @@ create table if not exists amax_rule_input (
   rule_id bigint not null,
   param_type_id int not null,
   key_id bigint not null,
-  output_key_id bigint,
   constraint amax_rule_input_fk1 foreign key (rule_id) references amax_rule (id),
   constraint amax_rule_input_fk2 foreign key (param_type_id) references amax_rule_param_type (param_type_id),
   constraint amax_rule_input_fk3 foreign key (key_id) references series_data_key (key_id),
-  constraint amax_rule_input_fk4 foreign key (output_key_id) references series_data_key (key_id),
   primary key (id)
 );

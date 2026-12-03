@@ -80,10 +80,6 @@ public class EvaluateService {
         log.trace("evaluation outputs: {}", outputs);
         for (RuleInputEvent output : outputs) {
             final Long outputKeyId = output.getKeyId();
-            // TODO: can be null ???
-            if (outputKeyId == null) {
-                continue;
-            }
             ExposureKeyEvent outputEk = null;
             for (Iterator<ExposureKeyEvent> iter = eks.iterator(); iter.hasNext(); ) {
                 ExposureKeyEvent ek = iter.next();
@@ -120,7 +116,7 @@ public class EvaluateService {
                     continue;
                 }
                 // input has marked with outputKeyId
-                if (outputKeyId.equals(input.getOutputKeyId())) {
+                if (outputKeyId.equals(input.getKeyId())) {
                     ExposureKeyEvent inputEk = findMatch(eks, input);
                     if (inputEk != null) {
                         //log.info("1). inputEk: {}", inputEk);

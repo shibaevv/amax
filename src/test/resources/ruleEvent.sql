@@ -13,6 +13,18 @@ SELECT * FROM (VALUES
   ('O2', 'Agg Key 02', 'A', 'AUD')
 ) WHERE NOT EXISTS (SELECT 1 FROM series_data_key);
 
+/*
+#SUM( #I1, #I2, #I3 )
+#SUM( #INCL( #W1 ) )
+#SUM( #TMPL( #T1 ), #TMPL( #T2 ) )
+#MULT( #I1, #I2, #I3 )
+#MULT( #TMPL( #T1 ), 0.5 )
+#DIVD( #AVR( #TMPL( #T1 ), #MULT( #TMPL( #T2 ), -1 ) ), 0.01 )
+#AVR( #TMPL( #T1 ), #TMPL( #T2 ) )
+#WSTOF( 5, #INCL( #W1, #EXCL( #W2, #W3 ), #W4 ) )
+#WSTOF( 1, #TMPL( #T1 ), #TMPL( #T2 ), #TMPL( #T3 ), #TMPL( #T4 ), #TMPL( #T5 ), #TMPL( #T6 ), #TMPL( #T7 ), #TMPL( #T8 ), #TMPL( #T9 ), #TMPL( #T10 ) )
+#ITR( #TMPL( #T1 ), #SUM( #INCL( #W2 ) ) )
+ */
 INSERT INTO amax_rule
   (expression)
 SELECT * FROM (VALUES
@@ -21,14 +33,14 @@ SELECT * FROM (VALUES
 ) WHERE NOT EXISTS (SELECT 1 FROM amax_rule);
 
 INSERT INTO amax_rule_input
-  (name, rule_id, param_type_id, key_id, output_key_id)
+  (name, rule_id, param_type_id, key_id)
 SELECT * FROM (VALUES
-  ('I1 name', 1, 1, 1, null),
-  ('I2 name', 1, 1, 2, null),
-  ('O1 name', 1, 2, 3, 3),
-  ('I1 name', 2, 1, 1, null),
-  ('I2 name', 2, 1, 2, null),
-  ('O2 name', 2, 2, 4, 4)
+  ('I1 name', 1, 1, 1),
+  ('I2 name', 1, 1, 2),
+  ('O1 name', 1, 2, 3),
+  ('I1 name', 2, 1, 1),
+  ('I2 name', 2, 1, 2),
+  ('O2 name', 2, 2, 4)
 ) WHERE NOT EXISTS (SELECT 1 FROM amax_rule_input);
 
 INSERT INTO series_data
