@@ -6,11 +6,10 @@ import java.util.Optional;
 
 import org.springframework.stereotype.Component;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-
 import au.com.totemsoft.amax.dao.CacheDao;
-import au.com.totemsoft.amax.dao.ExposureKeyEventDao;
-import au.com.totemsoft.amax.dao.SeriesDataEventDao;
+import au.com.totemsoft.amax.dao.EntityNotFoundException;
+import au.com.totemsoft.amax.dao.ExposureKeyRepository;
+import au.com.totemsoft.amax.dao.SeriesDataRepository;
 import au.com.totemsoft.amax.model.Context;
 import au.com.totemsoft.amax.model.ExposureKeyEvent;
 import au.com.totemsoft.amax.model.SeriesDataEvent;
@@ -25,19 +24,19 @@ public class ExposureKeyEventTranslator extends AbstractEventTranslator<Exposure
 
     private final JsonHelper jsonHelper;
     private final CacheDao cacheDao;
-    private final ExposureKeyEventDao exposureKeyEventDao;
-    private final SeriesDataEventDao seriesDataEventDao;
+    private final ExposureKeyRepository exposureKeyRepository;
+    private final SeriesDataRepository seriesDataRepository;
 
     public ExposureKeyEventTranslator(
             JsonHelper jsonHelper,
             CacheDao cacheDao,
-            ExposureKeyEventDao exposureKeyEventDao,
-            SeriesDataEventDao seriesDataEventDao) {
+            ExposureKeyRepository exposureKeyRepository,
+            SeriesDataRepository seriesDataRepository) {
         super();
         this.jsonHelper = jsonHelper;
         this.cacheDao = cacheDao;
-        this.exposureKeyEventDao = exposureKeyEventDao;
-        this.seriesDataEventDao = seriesDataEventDao;
+        this.exposureKeyRepository = exposureKeyRepository;
+        this.seriesDataRepository = seriesDataRepository;
     }
 
     @Override
@@ -54,21 +53,23 @@ public class ExposureKeyEventTranslator extends AbstractEventTranslator<Exposure
             // ExposureKeyEvent not already loaded
             boolean load = source.getSeriesData() == null;
             if (load && keyId != null && keyId > 0L) {
-                source = exposureKeyEventDao.findById(keyId);
+                source = exposureKeyRepository.findById(keyId)
+                    .orElseThrow(() -> new EntityNotFoundException(keyId, ExposureKeyEvent.class));
                 BeanUtils.copyProperties(source, event, ExposureKeyEvent.IGNORE);
                 // check for wildcard
                 // TODO: improve ExposureKeyEvent.children ???
                 if (event.isWildcard()) {
                     final Context context = event.getContext();
-                    final Integer inputType = event.getInputType();
+                    final Integer paramType = event.getParamType();
                     // pre-load caches
                     // TODO: RefData [] and [?], eg W2=BANK.DERIVATIVES.[MKT_REGION__DIVISION__DRVS].EQU.MARKET.WEIGHTED_MARKET.P/V.[?]
                     List<ExposureKeyEvent> eks = cacheDao.findByWildcard(event, context);
                     for (ExposureKeyEvent ek : eks) {
-                        if (ek.getInputType() == null) {
-                            ek.setInputType(inputType);
+                        if (ek.getParamType() == null) {
+                            ek.setParamType(paramType);
                         }
-                        SeriesDataEvent sd = seriesDataEventDao.findByNaturalId(ek.getId(), context.getDate());
+                        SeriesDataEvent sd = seriesDataRepository.findByKeyIdAndDate(ek.getId(), context.getDate())
+                            .orElse(null);
                         ek.setSeriesData(sd);
                     }
                     event.setChildren(eks);

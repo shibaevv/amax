@@ -27,7 +27,9 @@
                 <value>RuleEvent</value>
                 <value>RuleInputEvent</value>
                 <value>SeriesDataEvent</value>
-                <value>SeriesDataEvent.findByNaturalId</value>
+                <value>SeriesDataEvent.findByKeyIdAndDate</value>
+                <value>SeriesDataEvent.findByRuleId</value>
+                <value>SeriesDataEvent.findByWildcard</value>
             </set>
         </property>
         <property name="cacheSpecification" value="initialCapacity=50,maximumSize=500,expireAfterWrite=10m"/>

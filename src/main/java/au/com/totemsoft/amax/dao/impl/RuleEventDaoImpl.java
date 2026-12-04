@@ -14,7 +14,6 @@ import au.com.totemsoft.amax.model.RuleEvent;
 @Transactional(propagation = Propagation.REQUIRED, readOnly = true)
 public class RuleEventDaoImpl extends AbstractDaoImpl<RuleEvent> implements RuleEventDao {
 
-    //@au.com.totemsoft.amax.dao.cache.Cacheable(value = RuleEventCache.name)
     @Cacheable(value = RuleEventCache.findById, unless = NamedCache.resultIsNull)
     @Override
     public RuleEvent findById(Long id) {

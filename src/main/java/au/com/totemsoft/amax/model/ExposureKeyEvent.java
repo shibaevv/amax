@@ -36,7 +36,7 @@ import lombok.ToString;
 public class ExposureKeyEvent implements AbstractEvent<Long> {
 
     /** ignore @Transient transient properties */
-    public static final String[] IGNORE = {"context", "inputType", "exclude", "seriesData", "children"};
+    public static final String[] IGNORE = {"context", "paramType", "exclude", "seriesData", "children"};
 
     private static final String SEPARATOR = ".";
     private static final String SEPARATOR_REGEX = "\\.";
@@ -65,7 +65,7 @@ public class ExposureKeyEvent implements AbstractEvent<Long> {
     // from RuleInputEvent
     @JsonProperty
     @Transient
-    private Integer inputType;
+    private Integer paramType;
 
     // transient
     @JsonIgnore
@@ -110,22 +110,22 @@ public class ExposureKeyEvent implements AbstractEvent<Long> {
     @JsonIgnore
     @Transient
     public boolean isInput() {
-        return RuleParamTypeEnum.isInput(inputType) || RuleParamTypeEnum.isInputGenerated(inputType);
+        return RuleParamTypeEnum.isInput(paramType) || RuleParamTypeEnum.isInputGenerated(paramType);
     }
     @JsonIgnore
     @Transient
     public boolean isInputGenerated() {
-        return RuleParamTypeEnum.isInputGenerated(inputType);
+        return RuleParamTypeEnum.isInputGenerated(paramType);
     }
     @JsonIgnore
     @Transient
     public boolean isOutput() {
-        return RuleParamTypeEnum.isOutput(inputType) || RuleParamTypeEnum.isOutputGenerated(inputType);
+        return RuleParamTypeEnum.isOutput(paramType) || RuleParamTypeEnum.isOutputGenerated(paramType);
     }
     @JsonIgnore
     @Transient
     public boolean isOutputGenerated() {
-        return RuleParamTypeEnum.isOutputGenerated(inputType);
+        return RuleParamTypeEnum.isOutputGenerated(paramType);
     }
 
     /**

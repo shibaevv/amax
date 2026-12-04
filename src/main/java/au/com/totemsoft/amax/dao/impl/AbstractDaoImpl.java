@@ -18,9 +18,6 @@ import lombok.extern.log4j.Log4j2;
 @Log4j2
 public abstract class AbstractDaoImpl<T> implements AbstractDao<T> {
 
-    private final String WILDCARD_SQL = "%";
-    private final String WILDCARD_SQL_PRESERVE = "[" + WILDCARD_SQL + "]";
-
     private final Class<T> persistentClass;
 
     @PersistenceContext
@@ -53,7 +50,9 @@ public abstract class AbstractDaoImpl<T> implements AbstractDao<T> {
     /**
      * @return null if not wildcard
      */
-    protected String updateWildcard(String name) {
+    static String updateWildcard(String name) {
+        final String WILDCARD_SQL = "%";
+        final String WILDCARD_SQL_PRESERVE = "[" + WILDCARD_SQL + "]";
         // just to be safe
         if (!StringUtils.contains(name, TagGroupEnum.WILDCARD_TAG)) {
             return null;

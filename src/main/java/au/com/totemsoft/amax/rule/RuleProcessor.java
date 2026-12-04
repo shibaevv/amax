@@ -79,7 +79,7 @@ public class RuleProcessor extends AbstractProcessor<RuleEvent> {
                 .id(item.getKeyId())
                 .context(context)
                 .build();
-            ek.setInputType(item.getParamType());
+            ek.setParamType(item.getParamType());
             exposureKeys[i++] = jsonHelper.toCharBuffer(ek);
         }
         exposureKeyProducer.onData(exposureKeys);

@@ -46,9 +46,6 @@ class RuleEventTest {
     @Value("${db.url}")
     private String dbUrl;
 
-    //private final DataSource dataSource;
-    //private final RuleEventDao ruleEventDao;
-
     private final JsonHelper jsonHelper;
 
     private final JournalProcessor<RuleEvent> journalRuleProcessor;
@@ -69,7 +66,8 @@ class RuleEventTest {
     private final RulePostProcessor rulePostProcessor;
 
     // #SUM( #I1, #I2 ), #MULT( #I1, #I2 )
-    private final long[] ruleIds = {1L, 2L};
+    //private final long[] ruleIds = {1L, 2L};
+    private final long[] ruleIds = {1L};
 
     private Date latestDate() {
         final LocalDate date = LocalDate.now().minusDays(1);

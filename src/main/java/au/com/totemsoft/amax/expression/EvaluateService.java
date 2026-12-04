@@ -203,7 +203,7 @@ public class EvaluateService {
     }
 
     private List<ExposureKeyEvent> findBestMatch(List<ExposureKeyEvent> eks, RuleInputEvent input, ExposureKeyEvent output) {
-        final Long inputExposureKeyId = input.getKeyId();
+        final Long inputKeyId = input.getKeyId();
         // find best match input parameter(s)
         int distance = Integer.MAX_VALUE;
         List<ExposureKeyEvent> result = null;
@@ -219,7 +219,7 @@ public class EvaluateService {
             if (!ek.isInput()) {
                 continue;
             }
-            if (inputExposureKeyId != null && inputExposureKeyId.equals(ek.getId())) {
+            if (inputKeyId != null && inputKeyId.equals(ek.getId())) {
                 iter.remove();
                 return Arrays.asList(ek);
             }
