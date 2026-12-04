@@ -10,8 +10,6 @@ import au.com.totemsoft.amax.model.RuleEvent;
 
 public interface CacheDao {
 
-    Cache getCache(String cacheId);
-
     Cache getRuleStore();
     Cache getRuleExposureKeyStore();
 

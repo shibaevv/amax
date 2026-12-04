@@ -66,7 +66,6 @@ public class EvaluateService {
         return context;
     }
 
-    @PerformanceAccess
     public void evaluate(RuleEvent event, List<ExposureKeyEvent> eks) throws Exception {
         final Context context = event.getContext();
         final long ruleId = context.getRuleId();

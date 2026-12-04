@@ -3,6 +3,8 @@ package au.com.totemsoft.amax.dao.impl;
 import java.util.Collections;
 import java.util.List;
 
+import javax.annotation.PostConstruct;
+
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.cache.Cache;
 import org.springframework.cache.CacheManager;
@@ -15,7 +17,6 @@ import au.com.totemsoft.amax.dao.ExposureKeyRepository;
 import au.com.totemsoft.amax.dao.SeriesDataRepository;
 import au.com.totemsoft.amax.dao.cache.NamedCache.ExposureKeyEventCache;
 import au.com.totemsoft.amax.dao.cache.NamedCache.RuleEventCache;
-import au.com.totemsoft.amax.expression.PerformanceAccess;
 import au.com.totemsoft.amax.model.Context;
 import au.com.totemsoft.amax.model.ExposureKeyEvent;
 import au.com.totemsoft.amax.model.RuleEvent;
@@ -24,7 +25,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
 @Repository
-//@Transactional(propagation = Propagation.REQUIRED, readOnly = true)
 @RequiredArgsConstructor
 @Log4j2
 public class CacheDaoImpl implements CacheDao {
@@ -37,29 +37,24 @@ public class CacheDaoImpl implements CacheDao {
     private final ExposureKeyRepository exposureKeyRepository;
     private final SeriesDataRepository seriesDataRepository;
 
-    @Override
-    public Cache getCache(String name) {
-        return cacheManager.getCache(name);
+    @PostConstruct
+    private void init() {
+        this.ruleStore = cacheManager.getCache(RuleEventCache.findById);
+        this.ruleExposureKeyStore = cacheManager.getCache(ExposureKeyEventCache.findByRuleId);
     }
 
     @Override
     public Cache getRuleStore() {
-        if (ruleStore == null) {
-            this.ruleStore = getCache(RuleEventCache.findById);
-        }
         return ruleStore;
     }
 
     @Override
     public Cache getRuleExposureKeyStore() {
-        if (ruleExposureKeyStore == null) {
-            this.ruleExposureKeyStore = getCache(ExposureKeyEventCache.findByRuleId);
-        }
         return ruleExposureKeyStore;
     }
 
+    /** pre-load/cache exposureKey(s) and data */
     @Transactional(propagation = Propagation.REQUIRED, readOnly = true)
-    @PerformanceAccess(message = "pre-load caches: ")
     @Override
     public List<ExposureKeyEvent> findByRule(RuleEvent event, Context context) {
         final long ruleId = event.getId();
@@ -71,8 +66,8 @@ public class CacheDaoImpl implements CacheDao {
         return exposureKeys;
     }
 
+    /** pre-load/cache exposureKey(s) and data */
     @Transactional(propagation = Propagation.REQUIRED, readOnly = true)
-    @PerformanceAccess(message = "pre-load caches: ")
     @Override
     public List<ExposureKeyEvent> findByWildcard(ExposureKeyEvent event, Context context) {
         final String name = event.getName();

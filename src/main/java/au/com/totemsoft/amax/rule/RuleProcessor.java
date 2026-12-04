@@ -69,7 +69,7 @@ public class RuleProcessor extends AbstractProcessor<RuleEvent> {
         }
         final Context context = event.getContext();
         // pre-load caches
-        /*List<ExposureKeyEvent> exposureKeys = */cacheDao.findByRule(event, context);
+        /*List<ExposureKeyEvent> eks = */cacheDao.findByRule(event, context);
         //
         CharBuffer[] exposureKeys = new CharBuffer[inputs.size()];
         int i = 0;
