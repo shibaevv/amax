@@ -3,6 +3,7 @@ package au.com.totemsoft.amax.dao.impl;
 import java.util.Collections;
 import java.util.List;
 
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.cache.Cache;
 import org.springframework.cache.CacheManager;
 import org.springframework.stereotype.Repository;
@@ -18,6 +19,7 @@ import au.com.totemsoft.amax.expression.PerformanceAccess;
 import au.com.totemsoft.amax.model.Context;
 import au.com.totemsoft.amax.model.ExposureKeyEvent;
 import au.com.totemsoft.amax.model.RuleEvent;
+import au.com.totemsoft.amax.model.TagGroupEnum;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
@@ -74,7 +76,7 @@ public class CacheDaoImpl implements CacheDao {
     @Override
     public List<ExposureKeyEvent> findByWildcard(ExposureKeyEvent event, Context context) {
         final String name = event.getName();
-        final String wildcard = AbstractDaoImpl.updateWildcard(name);
+        final String wildcard = updateWildcard(name);
         if (wildcard == null) {
             return Collections.emptyList();
         }
@@ -84,6 +86,24 @@ public class CacheDaoImpl implements CacheDao {
             /*List<SeriesDataEvent> data = */seriesDataRepository.findByWildcard(wildcard.toLowerCase(), context.getDate());
         }
         return result;
+    }
+
+    /**
+     * @return null if not wildcard
+     */
+    private String updateWildcard(String name) {
+        final String WILDCARD_SQL = "%";
+        final String WILDCARD_SQL_PRESERVE = "[" + WILDCARD_SQL + "]";
+        // just to be safe
+        if (!StringUtils.contains(name, TagGroupEnum.WILDCARD_TAG)) {
+            return null;
+        }
+        // encode '%' character() for sql like criteria
+        if (StringUtils.contains(name, WILDCARD_SQL)) {
+            name = name.replace(WILDCARD_SQL, WILDCARD_SQL_PRESERVE);
+        }
+        name = name.replace(TagGroupEnum.WILDCARD_TAG, WILDCARD_SQL);
+        return name;
     }
 
 }

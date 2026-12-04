@@ -12,26 +12,18 @@ import au.com.totemsoft.amax.model.ExposureKeyEvent;
 import au.com.totemsoft.amax.model.SeriesDataEvent;
 import au.com.totemsoft.amax.tool.BeanUtils;
 import au.com.totemsoft.amax.tool.JsonHelper;
+import lombok.RequiredArgsConstructor;
 
 /**
  *  Lambda-style API - getting ready for Java 8 Functional Interfaces
  */
 @Component("seriesDataTranslator")
+@RequiredArgsConstructor
 public class SeriesDataEventTranslator extends AbstractEventTranslator<SeriesDataEvent> {
 
     private final JsonHelper jsonHelper;
     private final SeriesDataRepository seriesDataRepository;
     private final ExposureKeyRepository exposureKeyRepository;
-
-    public SeriesDataEventTranslator(
-            JsonHelper jsonHelper,
-            SeriesDataRepository seriesDataRepository,
-            ExposureKeyRepository exposureKeyRepository) {
-        super();
-        this.jsonHelper = jsonHelper;
-        this.seriesDataRepository = seriesDataRepository;
-        this.exposureKeyRepository = exposureKeyRepository;
-    }
 
     @Override
     public void translateTo(SeriesDataEvent event, long sequence, CharBuffer data) {
