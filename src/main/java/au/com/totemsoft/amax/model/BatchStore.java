@@ -13,9 +13,8 @@ public class BatchStore extends HashMap<Long, List<LongCharBufferPair>> {
     private static final long serialVersionUID = 672720688319502492L;
 
     public synchronized void put(Long ruleId, LongCharBufferPair value) {
-        List<LongCharBufferPair> items = get(ruleId);
-        if (items == null) {
-            items = new ArrayList<>();
+        final List<LongCharBufferPair> items = getOrDefault(ruleId, new ArrayList<>());
+        if (items.isEmpty()) {
             put(ruleId, items);
         }
         if (items.contains(value)) {

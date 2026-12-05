@@ -10,7 +10,8 @@ import au.com.totemsoft.amax.model.ExposureKeyEvent;
 import au.com.totemsoft.amax.model.translator.ExposureKeyEventTranslator;
 
 /**
- * publishing messages is via the Event Publisher/Event Translator portion of the API
+ * publishing messages is via the Event Publisher/Event Translator portion of
+ * the API
  */
 @Component
 public class ExposureKeyProducer {
@@ -18,9 +19,7 @@ public class ExposureKeyProducer {
     private final RingBuffer<ExposureKeyEvent> ringBuffer;
     private final ExposureKeyEventTranslator translator;
 
-    public ExposureKeyProducer(
-            ExposureKeyDisruptor disruptor,
-            ExposureKeyEventTranslator translator) {
+    public ExposureKeyProducer(ExposureKeyDisruptor disruptor, ExposureKeyEventTranslator translator) {
         this.ringBuffer = disruptor.getRingBuffer();
         this.translator = translator;
     }
