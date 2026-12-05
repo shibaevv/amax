@@ -66,8 +66,7 @@ class RuleEventTest {
     private final RulePostProcessor rulePostProcessor;
 
     // #SUM( #I1, #I2 ), #MULT( #I1, #I2 )
-    //private final long[] ruleIds = {1L, 2L};
-    private final long[] ruleIds = {1L};
+    private final long[] ruleIds = {1L, 2L};
 
     private Date latestDate() {
         final LocalDate date = LocalDate.now().minusDays(1);
