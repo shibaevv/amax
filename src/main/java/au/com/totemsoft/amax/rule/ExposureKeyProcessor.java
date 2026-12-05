@@ -49,7 +49,7 @@ public class ExposureKeyProcessor extends AbstractProcessor<ExposureKeyEvent> {
         final long ruleId = context.getRuleId();
         // constant
         if (keyId == null) {
-            trace(event, sequence, endOfBatch);
+            info(event, sequence, endOfBatch);
             //batchStore.put(ruleId, new LongCharBufferPair(keyId, RuleEvent.toCharBuffer(new RuleEvent(ruleId, event))));
             return;
         }
@@ -77,10 +77,10 @@ public class ExposureKeyProcessor extends AbstractProcessor<ExposureKeyEvent> {
                 List<CharBuffer> values = new ArrayList<>();
                 for (LongCharBufferPair item : batchStore.get(ruleId)) {
                     final Long key = item.getKey();
-                    //final CharBuffer data = item.getValue();
-                    //log.info("[Thread #{}]:{}, {}", Thread.currentThread().getId(), key, new String(data.array()));
+                    final CharBuffer data = item.getValue();
                     // constant
                     if (key == null) {
+                        log.info("[Thread #{}]:{}, [CONSTANT] key={}, data={}", Thread.currentThread().getId(), sequence, key, new String(data.array()));
                         continue;
                     }
                     final SeriesDataEvent outputSd = SeriesDataEvent.builder()

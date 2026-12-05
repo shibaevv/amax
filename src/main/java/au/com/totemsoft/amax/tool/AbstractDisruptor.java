@@ -13,7 +13,7 @@ import au.com.totemsoft.amax.model.AbstractEvent;
 public abstract class AbstractDisruptor<T extends AbstractEvent<?>> extends Disruptor<T> {
 
     // Specify the size of the ring buffer, must be power of 2.
-    private static final int BUFFER_SIZE = 64 * 1024;
+    private static final int BUFFER_SIZE = 256 * 1024;
 
     private static final ThreadFactory THREAD_FACTORY = DaemonThreadFactory.INSTANCE;
 

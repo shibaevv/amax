@@ -9,6 +9,7 @@ import org.springframework.stereotype.Component;
 
 import au.com.totemsoft.amax.AbstractProcessor;
 import au.com.totemsoft.amax.dao.CacheDao;
+import au.com.totemsoft.amax.dao.EntityNotFoundException;
 import au.com.totemsoft.amax.expression.EvaluateService;
 import au.com.totemsoft.amax.model.Context;
 import au.com.totemsoft.amax.model.ExposureKeyEvent;
@@ -40,6 +41,7 @@ public class RuleProcessor extends AbstractProcessor<RuleEvent> {
     @SuppressWarnings("unchecked")
     @Override
     public void onEvent(RuleEvent event, long sequence, boolean endOfBatch) throws Exception {
+        trace(event, sequence, endOfBatch);
         final long ruleId = event.getId();
         // check if rule dependencies are complete
         ExposureKeyEvent ekEvent = event.getExposureKey();
@@ -58,14 +60,15 @@ public class RuleProcessor extends AbstractProcessor<RuleEvent> {
     }
 
     private void store(RuleEvent event, long sequence, boolean endOfBatch) throws Exception {
-        debug(event, sequence, endOfBatch);
+        trace(event, sequence, endOfBatch);
         //
         final long ruleId = event.getId();
         cacheDao.getRuleStore().put(ruleId, event);
         // request for dependent data
         List<RuleInputEvent> inputs = event.getInputs();
         if (inputs.isEmpty()) {
-            return; // throw ???
+            //return;
+            throw new EntityNotFoundException(event, RuleInputEvent.class);
         }
         final Context context = event.getContext();
         // pre-load caches

@@ -1,16 +1,15 @@
 package au.com.totemsoft.amax.model;
 
 import java.util.ArrayList;
-import java.util.Hashtable;
+import java.util.HashMap;
 import java.util.List;
 
 /**
  * TODO: data in this Map to be modified ONLY from RuleProcessor thread.
  * Before rule can be evaluated we need to collect all required dependent items, eg inputs, seriesData, etc
  */
-public class BatchStore extends Hashtable<Long, List<LongCharBufferPair>> {
+public class BatchStore extends HashMap<Long, List<LongCharBufferPair>> {
 
-    /** serialVersionUID */
     private static final long serialVersionUID = 672720688319502492L;
 
     public synchronized void put(Long ruleId, LongCharBufferPair value) {

@@ -65,15 +65,15 @@ class RuleEventTest {
     private final RuleDisruptor outputRuleDisruptor;
     private final RulePostProcessor rulePostProcessor;
 
-    // #SUM( #I1, #I2 ), #MULT( #I1, #I2 )
-    private final long[] ruleIds = {1L, 2L};
+    // #SUM( #I1, #I2 ), #MULT( #I1, #I2 ), #DIVD( #I1, #I2 )
+    private final long[] ruleIds = {1, 2, 3, 4, 5, 6};
+    //private final long[] ruleIds = {1, 2, 3};
 
     private Date latestDate() {
         final LocalDate date = LocalDate.now().minusDays(1);
         return Date.from(date.atStartOfDay(ZoneId.systemDefault()).toInstant());
     }
 
-    @SuppressWarnings("unchecked")
     @BeforeEach
     public void before() {
         log.info("dbUrl: {}", dbUrl);
@@ -119,7 +119,8 @@ class RuleEventTest {
         System.in.read();
     }
 
-    // feed rules one by one
+    /** feed rules one by one */
+    @SuppressWarnings("unused")
     private void runRule(long... ruleIds) throws JsonProcessingException {
         for (long ruleId : ruleIds) {
             final Context context = Context.builder()
@@ -131,11 +132,12 @@ class RuleEventTest {
                 .context(context)
                 .build();
             ruleProducer.onData(jsonHelper.toCharBuffer(event));
-            LockSupport.parkNanos(1);
+            LockSupport.parkNanos(100_000_000);
         }
     }
 
-    // feed rules as batch
+    /** feed rules as batch */
+    @SuppressWarnings("unused")
     private void runRuleBatch(long... ruleIds) throws JsonProcessingException {
         CharBuffer[] rules = new CharBuffer[ruleIds.length];
         int i = 0;
@@ -151,7 +153,6 @@ class RuleEventTest {
             rules[i++] = jsonHelper.toCharBuffer(event);
         }
         ruleProducer.onData(rules); // feed rules as batch
-        LockSupport.parkNanos(1);
     }
 
 }

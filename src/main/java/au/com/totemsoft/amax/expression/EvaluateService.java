@@ -110,6 +110,7 @@ public class EvaluateService {
                 final Long inputExposureKeyId = input.getKeyId();
                 // constant
                 if (inputExposureKeyId == null) {
+                    log.info("[CONSTANT] input: {}", input);
                     //add(parameters, input);
                     iter.remove();
                     continue;

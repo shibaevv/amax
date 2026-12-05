@@ -9,11 +9,13 @@ import com.lmax.disruptor.RingBuffer;
 
 import au.com.totemsoft.amax.model.RuleEvent;
 import au.com.totemsoft.amax.model.translator.RuleEventTranslator;
+import lombok.extern.log4j.Log4j2;
 
 /**
  * publishing messages is via the Event Publisher/Event Translator portion of the API
  */
 @Component
+@Log4j2
 public class RuleProducer {
 
     private final RingBuffer<RuleEvent> ringBuffer;
@@ -32,9 +34,13 @@ public class RuleProducer {
             return; // throw ???
         }
         if (values.length == 1) {
-            ringBuffer.publishEvent(translator, values[0]);
+            if (!ringBuffer.tryPublishEvent(translator, values[0])) {
+                log.error("Failed to publish: {}", values[0]);
+            }
         } else {
-            ringBuffer.publishEvents(translator, values);
+            if (!ringBuffer.tryPublishEvents(translator, values)) {
+                log.error("Failed to publish: {}", values);
+            }
         }
     }
 

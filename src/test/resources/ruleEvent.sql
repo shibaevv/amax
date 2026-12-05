@@ -10,7 +10,11 @@ SELECT * FROM (VALUES
   ('I1', 'Raw Key 01', 'R', 'AUD'),
   ('I2', 'Raw Key 02', 'R', 'AUD'),
   ('O1', 'Agg Key 01', 'A', 'AUD'),
-  ('O2', 'Agg Key 02', 'A', 'AUD')
+  ('O2', 'Agg Key 02', 'A', 'AUD'),
+  ('O3', 'Agg Key 03', 'A', 'AUD'),
+  ('O4', 'Agg Key 04', 'A', 'AUD'),
+  ('O5', 'Agg Key 05', 'A', 'AUD'),
+  ('O6', 'Agg Key 06', 'A', 'AUD')
 ) WHERE NOT EXISTS (SELECT 1 FROM series_data_key);
 
 /*
@@ -28,26 +32,45 @@ SELECT * FROM (VALUES
 INSERT INTO amax_rule
   (expression)
 SELECT * FROM (VALUES
-  ('#SUM( #I1, #I2 )'),
-  ('#MULT( #I1, #I2 )')
+  ('#SUM(  #I1, #I2 )'),
+  ('#MULT( #I1, #I2 )'),
+  ('#DIVD( #I1, #I2 )'),
+  ('#SUM(  #I1, 1000 )'),
+  ('#MULT( #I1, 100 )'),
+  ('#DIVD( #I1, 10 )')
 ) WHERE NOT EXISTS (SELECT 1 FROM amax_rule);
 
 INSERT INTO amax_rule_input
-  (name, rule_id, param_type_id, key_id)
+  (name, rule_id, key_id, param_type_id)
 SELECT * FROM (VALUES
+  -- SUM
   ('I1 name', 1, 1, 1),
-  ('I2 name', 1, 1, 2),
-  ('O1 name', 1, 2, 3),
+  ('I2 name', 1, 2, 1),
+  ('O1 SUM',  1, 3, 2),
+  -- MULT
   ('I1 name', 2, 1, 1),
-  ('I2 name', 2, 1, 2),
-  ('O2 name', 2, 2, 4)
+  ('I2 name', 2, 2, 1),
+  ('O2 MULT', 2, 4, 2),
+  -- DIVD
+  ('I1 name', 3, 1, 1),
+  ('I2 name', 3, 2, 1),
+  ('O3 DIVD', 3, 5, 2),
+  -- SUM
+  ('I1 name', 4, 1, 1),
+  ('O4 SUM',  4, 6, 2),
+  -- MULT
+  ('I1 name', 5, 1, 1),
+  ('O5 MULT', 5, 7, 2),
+  -- DIVD
+  ('I1 name', 6, 1, 1),
+  ('O6 DIVD', 6, 8, 2)
 ) WHERE NOT EXISTS (SELECT 1 FROM amax_rule_input);
 
 INSERT INTO series_data
-  (series_data_date, key_id, series_data_value, currency_base, currency_code, series_data_title)
+  (key_id, series_data_date, series_data_value, currency_base, currency_code, series_data_title)
 SELECT * FROM (VALUES
-  (DATEADD('DAY', -1, CURRENT_DATE), 1, RAND() * (1000 - 100) + 100, 'EUR', 'AUD', null),
-  (DATEADD('DAY', -1, CURRENT_DATE), 2, RAND() * (1000 - 100) + 100, 'EUR', 'AUD', null)
+  (1, DATEADD('DAY', -1, CURRENT_DATE), RAND() * (1000 - 100) + 100, 'EUR', 'AUD', null),
+  (2, DATEADD('DAY', -1, CURRENT_DATE), RAND() * (1000 - 100) + 100, 'EUR', 'AUD', null)
 ) WHERE NOT EXISTS (SELECT 1 FROM series_data);
 
 COMMIT;
