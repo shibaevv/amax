@@ -12,3 +12,4 @@
     
 #references
 [LMAX Disruptor](https://lmax-exchange.github.io/disruptor/)
+[The LMAX Architecture](https://martinfowler.com/articles/lmax.html)
