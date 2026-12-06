@@ -12,6 +12,8 @@ import javax.persistence.Id;
 import javax.persistence.Table;
 import javax.persistence.Transient;
 
+import org.hibernate.annotations.NaturalId;
+
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import au.com.totemsoft.amax.tool.BeanUtils;
@@ -42,9 +44,15 @@ public class SeriesDataEvent implements AbstractEvent<Long> {
     @Column(name = "series_data_id")
     private Long id;
 
+    @NaturalId
     @JsonProperty
     @Column(name = "key_id", nullable = false)
     private long keyId;
+
+    @NaturalId
+    @JsonProperty
+    @Column(name = "series_data_date", nullable = false)
+    private Date date;
 
     @JsonProperty
     @Column(name = "series_data_value", nullable = false)
@@ -58,10 +66,6 @@ public class SeriesDataEvent implements AbstractEvent<Long> {
     @JsonProperty
     @Column(name = "currency_code", nullable = false)
     private String currency;
-
-    @JsonProperty
-    @Column(name = "series_data_date", nullable = false)
-    private Date date;
 
     @JsonProperty
     @Transient

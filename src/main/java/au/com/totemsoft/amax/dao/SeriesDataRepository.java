@@ -19,7 +19,6 @@ import au.com.totemsoft.amax.model.SeriesDataEvent;
 @Repository
 public interface SeriesDataRepository extends JpaRepository<SeriesDataEvent, Long> {
 
-    /** findByKeyIdAndDate */
     @Cacheable(value = SeriesDataEventCache.findByKeyIdAndDate, key = "#keyId", unless = NamedCache.resultIsNull)
     @Transactional(propagation = Propagation.REQUIRED, readOnly = true)
     Optional<SeriesDataEvent> findByKeyIdAndDate(long keyId, Date date);

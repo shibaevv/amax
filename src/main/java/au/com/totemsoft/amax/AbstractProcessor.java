@@ -46,4 +46,11 @@ public abstract class AbstractProcessor<T> implements EventHandler<T> {
         log.info(MESSAGE, name, Thread.currentThread().getId(), sequence, endOfBatch ? "endOfBatch ->" : "", event);
     }
 
+    protected void warn(T event, long sequence, boolean endOfBatch) {
+        log.warn(MESSAGE, name, Thread.currentThread().getId(), sequence, endOfBatch ? "endOfBatch ->" : "", event);
+    }
+    protected void warn(AbstractEvent<Long> event, long sequence, boolean endOfBatch) {
+        log.warn(MESSAGE, name, Thread.currentThread().getId(), sequence, endOfBatch ? "endOfBatch ->" : "", event);
+    }
+
 }

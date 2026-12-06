@@ -96,7 +96,6 @@ public final class StatUtils {
         return max;
     }
     public static BigDecimal multiply(final BigDecimal... values) {
-        //return org.apache.commons.math3.stat.StatUtils.sum(values);
         BigDecimal product = null;
         for (BigDecimal value : values) {
             if (value == null) {
@@ -111,21 +110,35 @@ public final class StatUtils {
         }
         return product;
     }
-    public static BigDecimal sum(final BigDecimal... values) {
-        //return org.apache.commons.math3.stat.StatUtils.sum(values);
-        BigDecimal sum = null;
+    public static BigDecimal minus(final BigDecimal... values) {
+        BigDecimal result = null;
         for (BigDecimal value : values) {
             if (value == null) {
                 continue; // TODO: check for null or throw error ???
             }
-            if (sum == null) {
-                sum = value;
+            if (result == null) {
+                result = value;
             }
             else {
-                sum = sum.add(value); // TODO: check for null or throw error
+                result = result.subtract(value); // TODO: check for null or throw error
             }
         }
-        return sum;
+        return result;
+    }
+    public static BigDecimal sum(final BigDecimal... values) {
+        BigDecimal result = null;
+        for (BigDecimal value : values) {
+            if (value == null) {
+                continue; // TODO: check for null or throw error ???
+            }
+            if (result == null) {
+                result = value;
+            }
+            else {
+                result = result.add(value); // TODO: check for null or throw error
+            }
+        }
+        return result;
     }
 
     public static int compare(final BigDecimal v1, final BigDecimal v2) {

@@ -18,7 +18,7 @@
 
     <import resource="classpath:spring/spring-inc-amax.xml" />
 
-    <jdbc:initialize-database data-source="dataSource" ignore-failures="ALL">
+    <jdbc:initialize-database data-source="dataSource" ignore-failures="NONE">
         <jdbc:script location="classpath:schema.sql" />
         <jdbc:script location="classpath:data.sql" />
     </jdbc:initialize-database>

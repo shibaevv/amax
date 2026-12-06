@@ -146,9 +146,10 @@ public class EvaluateService {
             }
             else if (values instanceof BigDecimal) {
                 newExposure = (BigDecimal) values;
-                log.info("Evaluation return: {}", newExposure);
+                log.info("evaluate rule #{} [{}] return: {}", ruleId, expression, newExposure);
             }
             else if (values instanceof SeriesDataEvent) {
+                log.warn("TODO: SeriesDataEvent: {}", values);
                 SeriesDataEvent sd = (SeriesDataEvent) values;
                 if (outputKeyId == sd.getKeyId()) {
                     newExposure = sd.getExposure();
@@ -156,11 +157,11 @@ public class EvaluateService {
                 }
             }
             else if (values instanceof ExposureKeyEvent[]) {
+                log.warn("TODO: ExposureKeyEvent[]: {}", values);
                 ExposureKeyEvent[] ekValues = (ExposureKeyEvent[]) values;
                 for (ExposureKeyEvent ekValue : ekValues) {
                     SeriesDataEvent sd = ekValue.getSeriesData();
                     newExposure = sd.getExposure();
-                    log.warn("TODO: ExposureKeyEvent[]");
                     break; // TODO:
                 }
             }
@@ -183,7 +184,7 @@ public class EvaluateService {
                 CharBuffer.allocate(s.length()).put(s)
             );
         }
-        log.info(".. evaluate rule #{} completed.", ruleId);
+        log.info("evaluate rule #{} [{}] completed.", ruleId, expression);
     }
 
     private ExposureKeyEvent findMatch(List<ExposureKeyEvent> eks, RuleInputEvent input) {
