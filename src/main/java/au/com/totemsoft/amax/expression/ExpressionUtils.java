@@ -82,7 +82,7 @@ public class ExpressionUtils {
         registerFunction(context, divide, "div", "divide", "divd");
         registerFunction(context, max, "max");
         registerFunction(context, min, "min");
-        registerFunction(context, minus, "minus", "subtract");
+        registerFunction(context, subtract, "subtract", "minus");
         registerFunction(context, multiply, "multiply", "product", "mult");
         registerFunction(context, sum, "sum");
         registerFunction(context, compare, "compare");
@@ -93,7 +93,7 @@ public class ExpressionUtils {
      * registering user defined functions
      */
     public static final Method percentMethod, absPercentMethod, absMoveMethod, absMovePercentMethod
-        , avg, divide, max, min, minus, multiply, sum, compare;
+        , avg, divide, max, min, multiply, subtract, sum, compare;
     static {
         try {
             percentMethod = StatUtils.class.getDeclaredMethod("percent", BigDecimal.class, BigDecimal.class);
@@ -105,8 +105,8 @@ public class ExpressionUtils {
             divide = StatUtils.class.getDeclaredMethod("divide", BigDecimal.class, BigDecimal.class);
             max = StatUtils.class.getDeclaredMethod("max", BigDecimal[].class);
             min = StatUtils.class.getDeclaredMethod("min", BigDecimal[].class);
-            minus = StatUtils.class.getDeclaredMethod("minus", BigDecimal[].class);
             multiply = StatUtils.class.getDeclaredMethod("multiply", BigDecimal[].class);
+            subtract = StatUtils.class.getDeclaredMethod("subtract", BigDecimal[].class);
             sum = StatUtils.class.getDeclaredMethod("sum", BigDecimal[].class);
             compare = StatUtils.class.getDeclaredMethod("compare", BigDecimal.class, BigDecimal.class);
         }

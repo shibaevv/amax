@@ -35,14 +35,14 @@ SELECT * FROM (VALUES
 INSERT INTO amax_rule
   (expression)
 SELECT * FROM (VALUES
-  ('#SUM(   #I1, #I2, #I3 )'),
-  ('#MULT(  #I1, #I2 )'),
-  ('#DIVD(  #I1, #I2 )'),
-  ('#AVR(   #I1, #I2, #I3 )'),
-  ('#MINUS( #I1, #I2 )'),
-  ('#SUM(   #I1, 1000 )'),
-  ('#MULT(  #I1, 100 )'),
-  ('#DIVD(  #I1, 10 )')
+  ('#SUM(      #I1, #I2, #I3 )'),
+  ('#MULT(     #I1, #I2 )'),
+  ('#DIVD(     #I1, #I2 )'),
+  ('#AVR(      #I1, #I2, #I3 )'),
+  ('#SUBTRACT( #I1, #I2 )'),
+  ('#SUM(      #I1, 1000 )'),
+  ('#MULT(     #I1, 100 )'),
+  ('#DIVD(     #I1, 10 )')
 ) WHERE NOT EXISTS (SELECT 1 FROM amax_rule);
 
 INSERT INTO amax_rule_input
@@ -66,7 +66,7 @@ SELECT * FROM (VALUES
   ('I2 name',  4,  2, 1),
   ('I3 name',  4,  3, 1),
   ('O4 SUM',   4,  7, 2),
-  -- MINUS raw
+  -- SUBTRACT raw
   ('I1 name',  5,  1, 1),
   ('I2 name',  5,  2, 1),
   ('O5 MINUS', 5,  8, 2),

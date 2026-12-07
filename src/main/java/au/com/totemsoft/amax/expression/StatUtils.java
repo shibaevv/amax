@@ -110,7 +110,7 @@ public final class StatUtils {
         }
         return product;
     }
-    public static BigDecimal minus(final BigDecimal... values) {
+    public static BigDecimal subtract(final BigDecimal... values) {
         BigDecimal result = null;
         for (BigDecimal value : values) {
             if (value == null) {
