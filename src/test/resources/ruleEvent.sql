@@ -20,7 +20,8 @@ SELECT * FROM (VALUES
   ('O6', 'Agg Key 06', 'A', 'AUD'),
   ('O7', 'Agg Key 07', 'A', 'AUD'),
   ('O8', 'Agg Key 08', 'A', 'AUD'),
-  ('O9', 'Agg Key 09', 'A', 'AUD')
+  ('O9', 'Agg Key 09', 'A', 'AUD'),
+  ('10', 'Agg Key 10', 'A', 'AUD')
 ) WHERE NOT EXISTS (SELECT 1 FROM series_data_key);
 
 /*
@@ -44,6 +45,7 @@ SELECT * FROM (VALUES
   ('#MAX(      #I1, #I2 )'),
   ('#MIN(      #I1, #I2 )'),
   ('#PERCENT(  #I1, #I2 )'),
+  ('#SQRT(     #I1 )'),
   ('#SUBTRACT( #DIVD( #MULT( #SUM(  #I1, #I2 ), 100), #I3), #I2)')
 ) WHERE NOT EXISTS (SELECT 1 FROM amax_rule);
 
@@ -51,44 +53,47 @@ INSERT INTO amax_rule_input
   (name, rule_id, key_id, param_type_id)
 SELECT * FROM (VALUES
   -- SUM
-  ('I1 name',     1,  1, 1),
-  ('I2 name',     1,  2, 1),
-  ('I3 name',     1,  3, 1),
-  ('O1 SUM',      1,  4, 2),
+  ('I1 name',     1,  1,  1),
+  ('I2 name',     1,  2,  1),
+  ('I3 name',     1,  3,  1),
+  ('O1 SUM',      1,  4,  2),
   -- MULT
-  ('I1 name',     2,  1, 1),
-  ('I2 name',     2,  2, 1),
-  ('O2 MULT',     2,  5, 2),
+  ('I1 name',     2,  1,  1),
+  ('I2 name',     2,  2,  1),
+  ('O2 MULT',     2,  5,  2),
   -- DIVD
-  ('I1 name',     3,  1, 1),
-  ('I2 name',     3,  2, 1),
-  ('O3 DIVD',     3,  6, 2),
+  ('I1 name',     3,  1,  1),
+  ('I2 name',     3,  2,  1),
+  ('O3 DIVD',     3,  6,  2),
   -- AVR
-  ('I1 name',     4,  1, 1),
-  ('I2 name',     4,  2, 1),
-  ('I3 name',     4,  3, 1),
-  ('O4 SUM',      4,  7, 2),
+  ('I1 name',     4,  1,  1),
+  ('I2 name',     4,  2,  1),
+  ('I3 name',     4,  3,  1),
+  ('O4 SUM',      4,  7,  2),
   -- SUBTRACT
-  ('I1 name',     5,  1, 1),
-  ('I2 name',     5,  2, 1),
-  ('O5 SUBTRACT', 5,  8, 2),
+  ('I1 name',     5,  1,  1),
+  ('I2 name',     5,  2,  1),
+  ('O5 SUBTRACT', 5,  8,  2),
   -- MAX
-  ('I1 name',     6,  1, 1),
-  ('I2 name',     6,  2, 1),
-  ('O6 MAX',      6,  9, 2),
+  ('I1 name',     6,  1,  1),
+  ('I2 name',     6,  2,  1),
+  ('O6 MAX',      6,  9,  2),
   -- MIN
-  ('I1 name',     7,  1, 1),
-  ('I2 name',     7,  2, 1),
-  ('O7 MIN',      7, 10, 2),
+  ('I1 name',     7,  1,  1),
+  ('I2 name',     7,  2,  1),
+  ('O7 MIN',      7, 10,  2),
   -- PERCENT
-  ('I1 name',     8,  1, 1),
-  ('I2 name',     8,  2, 1),
-  ('O8 PERCENT',  8, 11, 2),
+  ('I1 name',     8,  1,  1),
+  ('I2 name',     8,  2,  1),
+  ('O8 PERCENT',  8, 11,  2),
+  -- SQRT
+  ('I1 name',     9,  1,  1),
+  ('O9 SQRT',     9, 12,  2),
   -- COMPLEX calculation
-  ('I1 name',     9,  1, 1),
-  ('I2 name',     9,  2, 1),
-  ('I3 name',     9,  3, 1),
-  ('O9 COMPLEX',  9, 12, 2)
+  ('I1 name',    10,  1,  1),
+  ('I2 name',    10,  2,  1),
+  ('I3 name',    10,  3,  1),
+  ('10 COMPLEX', 10, 12,  2)
 ) WHERE NOT EXISTS (SELECT 1 FROM amax_rule_input);
 
 INSERT INTO series_data

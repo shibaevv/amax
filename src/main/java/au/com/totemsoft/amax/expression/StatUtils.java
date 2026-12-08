@@ -138,4 +138,8 @@ public final class StatUtils {
         return result;
     }
 
+    public static BigDecimal sqrt(final BigDecimal value) {
+        return multiply(value, value);
+    }
+
 }

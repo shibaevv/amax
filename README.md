@@ -13,7 +13,8 @@ AMAX is calculation engine. The module is build on LMAX Disruptor.
 | AVG      | avr, mean      | 2+             | #AVR( #I1, #I2, #I3 ) |
 | MAX      | max            | 1+             | #MAX( #I1, #I2 )      |
 | MIN      | min            | 1+             | #MIN( #I1, #I2 )      |
-| PERCENT  | percent        | 2              | #DIVD( #I1, #I2 )     |
+| SQRT     | sqrt           | 1              | #SQRT( #I1 )          |
+| PERCENT  | percent        | 2              | #PERCENT( #I1, #I2 )  |
 
 Also we can build more complex calculations, eg:
     `#SUBTRACT( #DIVD( #MULT( #SUM(  #I1, #I2 ), 100), #I3), #I2)`

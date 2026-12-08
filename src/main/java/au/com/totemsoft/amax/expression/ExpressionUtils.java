@@ -85,6 +85,7 @@ public class ExpressionUtils {
         registerFunction(context, multiply, "multiply", "product", "mult");
         registerFunction(context, subtract, "subtract", "minus");
         registerFunction(context, sum, "sum", "plus");
+        registerFunction(context, sqrt, "sqrt");
         return context;
     }
 
@@ -92,7 +93,7 @@ public class ExpressionUtils {
      * registering user defined functions
      */
     public static final Method percentMethod, absPercentMethod, absMoveMethod, absMovePercentMethod
-        , avg, divide, max, min, multiply, subtract, sum;
+        , avg, divide, max, min, multiply, subtract, sum, sqrt;
     static {
         try {
             percentMethod = StatUtils.class.getDeclaredMethod("percent", BigDecimal.class, BigDecimal.class);
@@ -107,6 +108,7 @@ public class ExpressionUtils {
             multiply = StatUtils.class.getDeclaredMethod("multiply", BigDecimal[].class);
             subtract = StatUtils.class.getDeclaredMethod("subtract", BigDecimal[].class);
             sum = StatUtils.class.getDeclaredMethod("sum", BigDecimal[].class);
+            sqrt = StatUtils.class.getDeclaredMethod("sqrt", BigDecimal.class);
         }
         catch (NoSuchMethodException e) {
             throw new SecurityException(e.getMessage(), e);
