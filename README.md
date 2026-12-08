@@ -2,17 +2,7 @@
 
 AMAX is calculation engine. The module is build on LMAX Disruptor.
 
-## List of functions implemented (case insensitive)
-* sum (plus)
-  - #SUM( #I1, #I2, 100 )
-* subtract (minus)
-  - #SUBTRACT( #I1, #I2 )
-* multiply (product, mult)
-  - #MULT( #I1, #I2, 100 )
-* divide (div, divd)
-  - #DIVD( #I1, #I2 )
-* avg (div, divd)
-  - #DIVD( #I1, #I2 )
+## Implemented Functions (case insensitive)
 
 | Function | Function Alias | # of arguments | Example               |
 | -------- | -------------  | -------------- | --------------------- |
@@ -22,7 +12,7 @@ AMAX is calculation engine. The module is build on LMAX Disruptor.
 | DIVIDE   | div, divd      | 2              | #DIVD( #I1, #I2 )     |
 | AVG      | avr, mean      | 2+             | #AVR( #I1, #I2, #I3 ) |
 
-# Build commands
+## Build commands
 <details>
 <summary>Click to expand</summary>
 
@@ -39,8 +29,6 @@ AMAX is calculation engine. The module is build on LMAX Disruptor.
     mvn dependency:tree -DoutputFile=dependency.txt
 </details>
 
-#References
-
-[LMAX Disruptor](https://lmax-exchange.github.io/disruptor/)
-
-[The LMAX Architecture](https://martinfowler.com/articles/lmax.html)
+## References
+* [LMAX Disruptor](https://lmax-exchange.github.io/disruptor/)
+* [The LMAX Architecture](https://martinfowler.com/articles/lmax.html)
