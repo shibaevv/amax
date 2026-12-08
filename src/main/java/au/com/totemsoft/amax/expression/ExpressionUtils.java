@@ -73,11 +73,11 @@ public class ExpressionUtils {
         // lookup beans from an expression using the (@) symbol
         context.setBeanResolver(beanResolver);
         // registering user defined functions
-        context.registerFunction("percent", percentMethod);
-        context.registerFunction("absPercent", absPercentMethod);
-        context.registerFunction("absMove", absMoveMethod);
-        context.registerFunction("absMovePercent", absMovePercentMethod);
-        // case sensitive spel function name
+        registerFunction(context, percentMethod, "percent");
+        registerFunction(context, absPercentMethod, "absPercent");
+        registerFunction(context, absMoveMethod, "absMove");
+        registerFunction(context, absMovePercentMethod, "absMovePercent");
+        // case insensitive spel function name
         registerFunction(context, avg, "avg", "avr", "mean");
         registerFunction(context, divide, "div", "divide", "divd");
         registerFunction(context, max, "max");
@@ -85,7 +85,6 @@ public class ExpressionUtils {
         registerFunction(context, multiply, "multiply", "product", "mult");
         registerFunction(context, subtract, "subtract", "minus");
         registerFunction(context, sum, "sum", "plus");
-        registerFunction(context, compare, "compare");
         return context;
     }
 
@@ -93,7 +92,7 @@ public class ExpressionUtils {
      * registering user defined functions
      */
     public static final Method percentMethod, absPercentMethod, absMoveMethod, absMovePercentMethod
-        , avg, divide, max, min, multiply, subtract, sum, compare;
+        , avg, divide, max, min, multiply, subtract, sum;
     static {
         try {
             percentMethod = StatUtils.class.getDeclaredMethod("percent", BigDecimal.class, BigDecimal.class);
@@ -108,7 +107,6 @@ public class ExpressionUtils {
             multiply = StatUtils.class.getDeclaredMethod("multiply", BigDecimal[].class);
             subtract = StatUtils.class.getDeclaredMethod("subtract", BigDecimal[].class);
             sum = StatUtils.class.getDeclaredMethod("sum", BigDecimal[].class);
-            compare = StatUtils.class.getDeclaredMethod("compare", BigDecimal.class, BigDecimal.class);
         }
         catch (NoSuchMethodException e) {
             throw new SecurityException(e.getMessage(), e);

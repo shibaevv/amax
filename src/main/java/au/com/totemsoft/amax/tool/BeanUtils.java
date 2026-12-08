@@ -8,7 +8,7 @@ public class BeanUtils {
         super();
     }
 
-    public static <T extends Comparable<T>> int compare(T a, T b) {
+    public static <T extends Comparable<T>> int compareTo(T a, T b) {
         if (a == b) {
             return 0;
         }

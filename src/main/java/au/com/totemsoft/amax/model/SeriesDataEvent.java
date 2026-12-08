@@ -82,7 +82,7 @@ public class SeriesDataEvent implements AbstractEvent<Long> {
         private final boolean reverse;
         private SerieDataEventComparator(boolean reverse) {this.reverse = reverse;}
         public int compare(SeriesDataEvent sd1, SeriesDataEvent sd2) {
-            return BeanUtils.compare(sd1 == null ? null : sd1.exposure, sd2 == null ? null : sd2.exposure) * (reverse ? -1 : 1);
+            return BeanUtils.compareTo(sd1 == null ? null : sd1.exposure, sd2 == null ? null : sd2.exposure) * (reverse ? -1 : 1);
         }
     }
 

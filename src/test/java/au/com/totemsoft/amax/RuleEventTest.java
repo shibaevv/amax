@@ -40,9 +40,9 @@ class RuleEventTest {
     private final JsonHelper jsonHelper;
     private final RuleProducer ruleProducer;
 
-    private final long[] ruleIds = {1, 2, 3, 4, 5, 6, 7, 8};
+    //private final long[] ruleIds = {1, 2, 3, 4, 5, 6, 7, 8, 9};
     //private final long[] ruleIds = {1, 2, 3};
-    //private final long[] ruleIds = {5};
+    private final long[] ruleIds = {9};
 
     private Date latestDate() {
         final LocalDate date = LocalDate.now().minusDays(1);

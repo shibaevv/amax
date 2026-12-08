@@ -3,8 +3,6 @@ package au.com.totemsoft.amax.expression;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 
-import au.com.totemsoft.amax.tool.BeanUtils;
-
 /**
  * StatUtils provides static methods for computing statistics based on data stored in BigDecimal[] arrays.
  */
@@ -50,11 +48,6 @@ public final class StatUtils {
         return percent(absMove(v1, v2), v1);
     }
 
-    /**
-     * 
-     * @param values
-     * @return
-     */
     private static int scale(final BigDecimal... values) {
         int scale = 0;
         for (BigDecimal value : values) {
@@ -71,30 +64,32 @@ public final class StatUtils {
         int scale = scale(values);
         return sum.divide(new BigDecimal(values.length), scale, RoundingMode.HALF_UP);
     }
+
     public static BigDecimal divide(final BigDecimal v1, final BigDecimal v2) {
         int scale = scale(v1, v2);
         return v1.divide(v2, scale, RoundingMode.HALF_UP);
     }
+
     public static BigDecimal min(final BigDecimal... values) {
-        //return org.apache.commons.math3.stat.StatUtils.min(values);
-        BigDecimal min = BigDecimal.ZERO;
+        BigDecimal result = null;
         for (BigDecimal value : values) {
-            if (value != null && value.compareTo(min) < 0) {
-                min = value; // TODO: check for null or throw error
+            if (result == null || result.compareTo(value) > 0) {
+                result = value;
             }
         }
-        return min;
+        return result;
     }
+
     public static BigDecimal max(final BigDecimal... values) {
-        //return org.apache.commons.math3.stat.StatUtils.max(values);
-        BigDecimal max = BigDecimal.ZERO;
+        BigDecimal result = null;
         for (BigDecimal value : values) {
-            if (value != null && value.compareTo(max) < 0) {
-                max = value; // TODO: check for null or throw error
+            if (result == null || result.compareTo(value) < 0) {
+                result = value;
             }
         }
-        return max;
+        return result;
     }
+
     public static BigDecimal multiply(final BigDecimal... values) {
         BigDecimal product = null;
         for (BigDecimal value : values) {
@@ -110,6 +105,7 @@ public final class StatUtils {
         }
         return product;
     }
+
     public static BigDecimal subtract(final BigDecimal... values) {
         BigDecimal result = null;
         for (BigDecimal value : values) {
@@ -125,6 +121,7 @@ public final class StatUtils {
         }
         return result;
     }
+
     public static BigDecimal sum(final BigDecimal... values) {
         BigDecimal result = null;
         for (BigDecimal value : values) {
@@ -139,10 +136,6 @@ public final class StatUtils {
             }
         }
         return result;
-    }
-
-    public static int compare(final BigDecimal v1, final BigDecimal v2) {
-        return BeanUtils.compare(v1, v2);
     }
 
 }

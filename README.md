@@ -2,7 +2,7 @@
 
 AMAX is calculation engine. The module is build on LMAX Disruptor.
 
-## Implemented Functions (case insensitive)
+## Implemented Functions (Lower or Upper Case)
 
 | Function | Function Alias | # of arguments | Example               |
 | -------- | -------------  | -------------- | --------------------- |
@@ -11,6 +11,12 @@ AMAX is calculation engine. The module is build on LMAX Disruptor.
 | MULTIPLY | product, mult  | 2+             | #MULT( #I1, #I2, 10 ) |
 | DIVIDE   | div, divd      | 2              | #DIVD( #I1, #I2 )     |
 | AVG      | avr, mean      | 2+             | #AVR( #I1, #I2, #I3 ) |
+| MAX      | max            | 1+             | #MAX( #I1, #I2 )      |
+| MIN      | min            | 1+             | #MIN( #I1, #I2 )      |
+| PERCENT  | percent        | 2              | #DIVD( #I1, #I2 )     |
+
+Also we can build more complex calculations, eg:
+    `#SUBTRACT( #DIVD( #MULT( #SUM(  #I1, #I2 ), 100), #I3), #I2)`
 
 See [ruleEvent.sql](https://github.com/shibaevv/amax/blob/ee817f4475b30c0b9833568f19d86818df22a3f8/src/test/resources/ruleEvent.sql) for more details on setting up calculation rules in database.
 

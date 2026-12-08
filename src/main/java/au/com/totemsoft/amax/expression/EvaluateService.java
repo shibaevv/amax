@@ -170,7 +170,7 @@ public class EvaluateService {
             }
             //
             BigDecimal oldExposure = outputSd.getExposure();
-            if (oldExposure != null && BeanUtils.compare(oldExposure, newExposure) != 0) {
+            if (oldExposure != null && BeanUtils.compareTo(oldExposure, newExposure) != 0) {
                 log.error(outputEk + ": " + oldExposure + " != " + newExposure);
             }
             else {

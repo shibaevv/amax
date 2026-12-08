@@ -141,7 +141,7 @@ public class ExposureKeyEvent implements AbstractEvent<Long> {
         public int compare(ExposureKeyEvent ek1, ExposureKeyEvent ek2) {
             BigDecimal a = ek1 == null || ek1.seriesData == null ? null : ek1.seriesData.getExposure();
             BigDecimal b = ek2 == null || ek2.seriesData == null ? null : ek2.seriesData.getExposure();
-            return BeanUtils.compare(a, b) * (reverse ? -1 : 1);
+            return BeanUtils.compareTo(a, b) * (reverse ? -1 : 1);
         }
     }
 
