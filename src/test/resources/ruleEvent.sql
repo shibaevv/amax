@@ -35,11 +35,11 @@ SELECT * FROM (VALUES
 INSERT INTO amax_rule
   (expression)
 SELECT * FROM (VALUES
-  ('#SUM(      #I1, #I2, #I3 )'),
-  ('#MULT(     #I1, #I2 )'),
+  ('#SUM(      #I1, #I2, #I3, 100 )'),
+  ('#MULT(     #I1, #I2, 10 )'),
   ('#DIVD(     #I1, #I2 )'),
   ('#AVR(      #I1, #I2, #I3 )'),
-  ('#SUBTRACT( #I1, #I2 )'),
+  ('#SUBTRACT( #I1, #I2, 100 )'),
   ('#SUM(      #I1, 1000 )'),
   ('#MULT(     #I1, 100 )'),
   ('#DIVD(     #I1, 10 )')

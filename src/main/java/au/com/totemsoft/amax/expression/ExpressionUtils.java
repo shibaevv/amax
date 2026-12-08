@@ -82,9 +82,9 @@ public class ExpressionUtils {
         registerFunction(context, divide, "div", "divide", "divd");
         registerFunction(context, max, "max");
         registerFunction(context, min, "min");
-        registerFunction(context, subtract, "subtract", "minus");
         registerFunction(context, multiply, "multiply", "product", "mult");
-        registerFunction(context, sum, "sum");
+        registerFunction(context, subtract, "subtract", "minus");
+        registerFunction(context, sum, "sum", "plus");
         registerFunction(context, compare, "compare");
         return context;
     }
