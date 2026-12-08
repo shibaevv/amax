@@ -12,6 +12,8 @@ AMAX is calculation engine. The module is build on LMAX Disruptor.
 | DIVIDE   | div, divd      | 2              | #DIVD( #I1, #I2 )     |
 | AVG      | avr, mean      | 2+             | #AVR( #I1, #I2, #I3 ) |
 
+See [ruleEvent.sql](https://github.com/shibaevv/amax/blob/ee817f4475b30c0b9833568f19d86818df22a3f8/src/test/resources/ruleEvent.sql) for more details on setting up calculation rules in database.
+
 ## Build commands
 <details>
 <summary>Click to expand</summary>
