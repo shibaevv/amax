@@ -17,7 +17,8 @@ AMAX is calculation engine. The module is build on LMAX Disruptor.
 | PERCENT  | percent        | 2              | #PERCENT( #I1, #I2 )  |
 
 Also we can build more complex calculations, eg:
-    `#SUBTRACT( #DIVD( #MULT( #SUM(  #I1, #I2 ), 100), #I3), #I2)`
+
+    #SUBTRACT( #DIVD( #MULT( #SUM(  #I1, #I2 ), 100), #I3), #I2)
 
 See [ruleEvent.sql](https://github.com/shibaevv/amax/blob/ee817f4475b30c0b9833568f19d86818df22a3f8/src/test/resources/ruleEvent.sql) for more details on setting up calculation rules in database.
 
