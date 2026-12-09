@@ -4,17 +4,19 @@ AMAX is calculation engine. The module is build on LMAX Disruptor.
 
 ## Implemented Functions (Lower or Upper Case)
 
-| Function | Function Alias | # of arguments | Example               |
-| -------- | -------------  | -------------- | --------------------- |
-| SUM      | plus           | 2+             | #SUM( #I1, #I2, 100 ) |
-| SUBTRACT | minus          | 2+             | #SUBTRACT( #I1, #I2 ) |
-| MULTIPLY | product, mult  | 2+             | #MULT( #I1, #I2, 10 ) |
-| DIVIDE   | div, divd      | 2              | #DIVD( #I1, #I2 )     |
-| AVG      | avr, mean      | 2+             | #AVR( #I1, #I2, #I3 ) |
-| MAX      | max            | 1+             | #MAX( #I1, #I2 )      |
-| MIN      | min            | 1+             | #MIN( #I1, #I2 )      |
-| SQRT     | sqrt           | 1              | #SQRT( #I1 )          |
-| PERCENT  | percent        | 2              | #PERCENT( #I1, #I2 )  |
+| Function | Function Alias | Title             | # of arguments | Example               |
+| -------- | -------------  | ----------------- | -------------- | --------------------- |
+| SUM      | plus, add      | Addition          | 2+             | #SUM( #I1, #I2, 100 ) |
+| SUBTRACT | minus          | Subtract          | 2+             | #SUBTRACT( #I1, #I2 ) |
+| MULTIPLY | product, mult  | Multiply          | 2+             | #MULT( #I1, #I2, 10 ) |
+| DIVIDE   | div, divd      | Divide            | 2              | #DIVD( #I1, #I2 )     |
+| AVG      | avr, mean      | Average           | 2+             | #AVR( #I1, #I2, #I3 ) |
+| MAX      | max            | Maximum           | 1+             | #MAX( #I1, #I2 )      |
+| MIN      | min            | Minimum           | 1+             | #MIN( #I1, #I2 )      |
+| SQRT     | sqrt           | Square root       | 1              | #SQRT( #I1 )          |
+| PERCENT  | percent        | Percent           | 2              | #PERCENT( #I1, #I2 )  |
+| LOG      | ln             | Natural logarithm | 1              | #LOG( #I1 )           |
+| LOG10    |                | Base-10 logarithm | 1              | #LOG10( #I1 )         |
 
 Also we can build more complex calculations, eg:
 

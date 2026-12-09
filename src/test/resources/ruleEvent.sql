@@ -21,7 +21,9 @@ SELECT * FROM (VALUES
   ('O7', 'Agg Key 07', 'A', 'AUD'),
   ('O8', 'Agg Key 08', 'A', 'AUD'),
   ('O9', 'Agg Key 09', 'A', 'AUD'),
-  ('10', 'Agg Key 10', 'A', 'AUD')
+  ('10', 'Agg Key 10', 'A', 'AUD'),
+  ('11', 'Agg Key 11', 'A', 'AUD'),
+  ('12', 'Agg Key 12', 'A', 'AUD')
 ) WHERE NOT EXISTS (SELECT 1 FROM series_data_key);
 
 /*
@@ -46,6 +48,8 @@ SELECT * FROM (VALUES
   ('#MIN(      #I1, #I2 )'),
   ('#PERCENT(  #I1, #I2 )'),
   ('#SQRT(     #I1 )'),
+  ('#LN(       #I1 )'),
+  ('#LOG10(    #I1 )'),
   ('#SUBTRACT( #DIVD( #MULT( #SUM(  #I1, #I2 ), 100), #I3), #I2)')
 ) WHERE NOT EXISTS (SELECT 1 FROM amax_rule);
 
@@ -89,11 +93,17 @@ SELECT * FROM (VALUES
   -- SQRT
   ('I1 name',     9,  1,  1),
   ('O9 SQRT',     9, 12,  2),
-  -- COMPLEX calculation
+  -- LN/LOG - Natural logarithm
   ('I1 name',    10,  1,  1),
-  ('I2 name',    10,  2,  1),
-  ('I3 name',    10,  3,  1),
-  ('10 COMPLEX', 10, 12,  2)
+  ('10 LN',      10, 13,  2),
+  -- LOG10
+  ('I1 name',    11,  1,  1),
+  ('10 LOG10',   11, 14,  2),
+  -- COMPLEX calculation
+  ('I1 name',    12,  1,  1),
+  ('I2 name',    12,  2,  1),
+  ('I3 name',    12,  3,  1),
+  ('10 COMPLEX', 12, 15,  2)
 ) WHERE NOT EXISTS (SELECT 1 FROM amax_rule_input);
 
 INSERT INTO series_data

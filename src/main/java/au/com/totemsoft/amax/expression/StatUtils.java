@@ -3,6 +3,8 @@ package au.com.totemsoft.amax.expression;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 
+import org.apache.commons.math3.util.FastMath;
+
 /**
  * StatUtils provides static methods for computing statistics based on data stored in BigDecimal[] arrays.
  */
@@ -140,6 +142,20 @@ public final class StatUtils {
 
     public static BigDecimal sqrt(final BigDecimal value) {
         return multiply(value, value);
+    }
+
+    /**
+     * Natural logarithm.
+     */
+    public static BigDecimal log(final BigDecimal value) {
+        return BigDecimal.valueOf(FastMath.log(value.doubleValue()));
+    }
+
+    /**
+     * Compute the base 10 logarithm.
+     */
+    public static BigDecimal log10(final BigDecimal value) {
+        return BigDecimal.valueOf(FastMath.log10(value.doubleValue()));
     }
 
 }
