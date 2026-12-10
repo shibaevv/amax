@@ -22,8 +22,8 @@
     <bean id="cacheManager" class="org.springframework.cache.caffeine.CaffeineCacheManager">
         <property name="cacheNames">
             <set>
-                <value>ExposureKeyEvent</value>
-                <value>ExposureKeyEvent.findByRuleId</value>
+                <value>Key</value>
+                <value>Key.findByRuleId</value>
                 <value>RuleEvent</value>
                 <value>RuleInputEvent</value>
                 <value>SeriesDataEvent</value>

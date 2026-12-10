@@ -36,7 +36,7 @@ import lombok.ToString;
 public class RuleEvent implements AbstractEvent<Long> {
 
     /** ignore @Transient transient properties */
-    public static final String[] IGNORE = {"context", "exposureKey"};
+    public static final String[] IGNORE = {"context", "key"};
 
     @EqualsAndHashCode.Include
     @JsonProperty
@@ -61,7 +61,7 @@ public class RuleEvent implements AbstractEvent<Long> {
     // TODO: improve wrapper
     @JsonProperty
     @Transient
-    private ExposureKeyEvent exposureKey;
+    private Key key;
 
     public Collection<RuleInputEvent> inputs(final boolean generated) {
         return inputs == null ? Collections.emptyList() : CollectionUtils.select(inputs, event ->

@@ -6,9 +6,9 @@ import java.util.Optional;
 import org.springframework.stereotype.Component;
 
 import au.com.totemsoft.amax.dao.EntityNotFoundException;
-import au.com.totemsoft.amax.dao.ExposureKeyRepository;
+import au.com.totemsoft.amax.dao.KeyRepository;
 import au.com.totemsoft.amax.dao.SeriesDataRepository;
-import au.com.totemsoft.amax.model.ExposureKeyEvent;
+import au.com.totemsoft.amax.model.Key;
 import au.com.totemsoft.amax.model.SeriesDataEvent;
 import au.com.totemsoft.amax.tool.BeanUtils;
 import au.com.totemsoft.amax.tool.JsonHelper;
@@ -23,7 +23,7 @@ public class SeriesDataEventTranslator extends AbstractEventTranslator<SeriesDat
 
     private final JsonHelper jsonHelper;
     private final SeriesDataRepository seriesDataRepository;
-    private final ExposureKeyRepository exposureKeyRepository;
+    private final KeyRepository keyRepository;
 
     @Override
     public void translateTo(SeriesDataEvent event, long sequence, CharBuffer data) {
@@ -37,8 +37,8 @@ public class SeriesDataEventTranslator extends AbstractEventTranslator<SeriesDat
                     .orElse(null);
                 event = BeanUtils.copyProperties(source, event, SeriesDataEvent.IGNORE);
                 if (event.getId() == null) {
-                    final ExposureKeyEvent ek = exposureKeyRepository.findById(keyId)
-                        .orElseThrow(() -> new EntityNotFoundException(keyId, ExposureKeyEvent.class));
+                    final Key ek = keyRepository.findById(keyId)
+                        .orElseThrow(() -> new EntityNotFoundException(keyId, Key.class));
                     event.setCurrency(ek.getCurrency());
                 }
             }

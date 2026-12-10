@@ -8,25 +8,25 @@ import org.springframework.stereotype.Component;
 import au.com.totemsoft.amax.AbstractProcessor;
 import au.com.totemsoft.amax.model.BatchStore;
 import au.com.totemsoft.amax.model.Context;
-import au.com.totemsoft.amax.model.ExposureKeyEvent;
+import au.com.totemsoft.amax.model.Key;
 import au.com.totemsoft.amax.model.LongCharBufferPair;
 import au.com.totemsoft.amax.model.SeriesDataEvent;
-import au.com.totemsoft.amax.tool.ExposureKeyProducer;
+import au.com.totemsoft.amax.tool.KeyProducer;
 import au.com.totemsoft.amax.tool.JsonHelper;
 
 @Component
 public class SeriesDataProcessor extends AbstractProcessor<SeriesDataEvent> {
 
     private final JsonHelper jsonHelper;
-    private final ExposureKeyProducer exposureKeyProducer;
+    private final KeyProducer keyProducer;
     private final BatchStore batchStore;
 
     public SeriesDataProcessor(
             JsonHelper jsonHelper,
-            ExposureKeyProducer exposureKeyProducer) {
+            KeyProducer keyProducer) {
         super("SeriesData Processor");
         this.jsonHelper = jsonHelper;
-        this.exposureKeyProducer = exposureKeyProducer;
+        this.keyProducer = keyProducer;
         this.batchStore = new BatchStore();
     }
 
@@ -39,8 +39,8 @@ public class SeriesDataProcessor extends AbstractProcessor<SeriesDataEvent> {
         if (event.getId() != null/* && event.getId() > 0L*/) {
             trace(event, sequence, endOfBatch);
             //
-            // feed event back to exposureKey processor (has to wrap it as ExposureKeyEvent)
-            ExposureKeyEvent wrapper = ExposureKeyEvent.builder()
+            // feed event back to key processor (has to wrap it as Key)
+            Key wrapper = Key.builder()
                 .id(keyId)
                 .context(context)
                 .build();
@@ -56,16 +56,16 @@ public class SeriesDataProcessor extends AbstractProcessor<SeriesDataEvent> {
                 for (LongCharBufferPair item : items) {
                     data[i++] = item.getValue();
                 }
-                exposureKeyProducer.onData(data);
+                keyProducer.onData(data);
             }
             else {
                 // no data found
-                ExposureKeyEvent wrapper = ExposureKeyEvent.builder()
+                Key wrapper = Key.builder()
                     .id(keyId)
                     .context(context)
                     .build();
                 wrapper.setSeriesData(event);
-                exposureKeyProducer.onData(jsonHelper.toCharBuffer(wrapper));
+                keyProducer.onData(jsonHelper.toCharBuffer(wrapper));
             }
         }
     }

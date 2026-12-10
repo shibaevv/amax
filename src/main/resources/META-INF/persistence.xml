@@ -5,7 +5,7 @@
     version="2.0">
 
   <persistence-unit name="amax" transaction-type="RESOURCE_LOCAL">
-    <class>au.com.totemsoft.amax.model.ExposureKeyEvent</class>
+    <class>au.com.totemsoft.amax.model.Key</class>
     <class>au.com.totemsoft.amax.model.RuleEvent</class>
     <class>au.com.totemsoft.amax.model.RuleInputEvent</class>
     <class>au.com.totemsoft.amax.model.SeriesDataEvent</class>

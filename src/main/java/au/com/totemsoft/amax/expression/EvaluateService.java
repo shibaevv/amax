@@ -21,7 +21,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import au.com.totemsoft.amax.ServiceException;
 import au.com.totemsoft.amax.model.Context;
-import au.com.totemsoft.amax.model.ExposureKeyEvent;
+import au.com.totemsoft.amax.model.Key;
 import au.com.totemsoft.amax.model.RuleEvent;
 import au.com.totemsoft.amax.model.RuleInputEvent;
 import au.com.totemsoft.amax.model.SeriesDataEvent;
@@ -66,7 +66,7 @@ public class EvaluateService {
         return context;
     }
 
-    public void evaluate(RuleEvent event, List<ExposureKeyEvent> eks) throws Exception {
+    public void evaluate(RuleEvent event, List<Key> eks) throws Exception {
         final Context context = event.getContext();
         final long ruleId = context.getRuleId();
         final String expression = event.getExpression();
@@ -79,9 +79,9 @@ public class EvaluateService {
         log.info("evaluation outputs: {}", outputs);
         for (RuleInputEvent output : outputs) {
             final Long outputKeyId = output.getKeyId();
-            ExposureKeyEvent outputEk = null;
-            for (Iterator<ExposureKeyEvent> iter = eks.iterator(); iter.hasNext(); ) {
-                ExposureKeyEvent ek = iter.next();
+            Key outputEk = null;
+            for (Iterator<Key> iter = eks.iterator(); iter.hasNext(); ) {
+                Key ek = iter.next();
                 if (outputKeyId.equals(ek.getId())) {
                     iter.remove();
                     outputEk = ek;
@@ -107,9 +107,9 @@ public class EvaluateService {
             String baseCurrency = outputEk.getCurrency();
             for (Iterator<RuleInputEvent> iter = inputs.iterator(); iter.hasNext(); ) {
                 final RuleInputEvent input = iter.next();
-                final Long inputExposureKeyId = input.getKeyId();
+                final Long inputKeyId = input.getKeyId();
                 // constant
-                if (inputExposureKeyId == null) {
+                if (inputKeyId == null) {
                     log.info("[CONSTANT] input: {}", input);
                     //add(parameters, input);
                     iter.remove();
@@ -117,7 +117,7 @@ public class EvaluateService {
                 }
                 // input has marked with outputKeyId
                 if (outputKeyId.equals(input.getKeyId())) {
-                    ExposureKeyEvent inputEk = findMatch(eks, input);
+                    Key inputEk = findMatch(eks, input);
                     if (inputEk != null) {
                         //log.info("1). inputEk: {}", inputEk);
                         baseCurrency = inputEk.getSeriesData().getBaseCurrency();
@@ -126,9 +126,9 @@ public class EvaluateService {
                     }
                 }
                 else {
-                    List<ExposureKeyEvent> inputEks = findBestMatch(eks, input, outputEk);
+                    List<Key> inputEks = findBestMatch(eks, input, outputEk);
                     if (inputEks != null) {
-                        for (ExposureKeyEvent inputEk : inputEks) {
+                        for (Key inputEk : inputEks) {
                             log.info("2). inputEk: {}", inputEk);
                             baseCurrency = inputEk.getSeriesData().getBaseCurrency();
                             add(parameters, inputEk);
@@ -156,10 +156,10 @@ public class EvaluateService {
                     break;
                 }
             }
-            else if (values instanceof ExposureKeyEvent[]) {
-                log.warn("TODO: ExposureKeyEvent[]: {}", values);
-                ExposureKeyEvent[] ekValues = (ExposureKeyEvent[]) values;
-                for (ExposureKeyEvent ekValue : ekValues) {
+            else if (values instanceof Key[]) {
+                log.warn("TODO: Key[]: {}", values);
+                Key[] ekValues = (Key[]) values;
+                for (Key ekValue : ekValues) {
                     SeriesDataEvent sd = ekValue.getSeriesData();
                     newExposure = sd.getExposure();
                     break; // TODO:
@@ -187,15 +187,15 @@ public class EvaluateService {
         log.info("evaluate rule #{} [{}] completed.", ruleId, expression);
     }
 
-    private ExposureKeyEvent findMatch(List<ExposureKeyEvent> eks, RuleInputEvent input) {
-        final Long inputExposureKeyId = input.getKeyId();
-        for (Iterator<ExposureKeyEvent> iter = eks.iterator(); iter.hasNext(); ) {
-            ExposureKeyEvent inputEk = iter.next();
+    private Key findMatch(List<Key> eks, RuleInputEvent input) {
+        final Long inputKeyId = input.getKeyId();
+        for (Iterator<Key> iter = eks.iterator(); iter.hasNext(); ) {
+            Key inputEk = iter.next();
             // TODO: isWildcard, isTemplate ???
             if (!inputEk.isInput()) {
                 continue;
             }
-            if (inputExposureKeyId != null && inputExposureKeyId.equals(inputEk.getId())) {
+            if (inputKeyId != null && inputKeyId.equals(inputEk.getId())) {
                 iter.remove();
                 return inputEk;
             }
@@ -203,14 +203,14 @@ public class EvaluateService {
         return null;
     }
 
-    private List<ExposureKeyEvent> findBestMatch(List<ExposureKeyEvent> eks, RuleInputEvent input, ExposureKeyEvent output) {
+    private List<Key> findBestMatch(List<Key> eks, RuleInputEvent input, Key output) {
         log.info("findBestMatch:\n\teks={},\n\tinput={},\n\toutput={}", eks, input, output);
         final Long inputKeyId = input.getKeyId();
         // find best match input parameter(s)
         int distance = Integer.MAX_VALUE;
-        List<ExposureKeyEvent> result = null;
-        for (Iterator<ExposureKeyEvent> iter = eks.iterator(); iter.hasNext(); ) {
-            ExposureKeyEvent ek = iter.next();
+        List<Key> result = null;
+        for (Iterator<Key> iter = eks.iterator(); iter.hasNext(); ) {
+            Key ek = iter.next();
             if (ek.isWildcard()) {
                 // recursive call for wildcard ???
             }
@@ -261,7 +261,7 @@ public class EvaluateService {
      * @param ek2  the second String, must not be null
      * @return result distance
      */
-    private int getDistance(ExposureKeyEvent ek1, ExposureKeyEvent ek2) {
+    private int getDistance(Key ek1, Key ek2) {
         String[] ekTags1 = ek1.tagNames();
         String[] ekTags2 = ek2.tagNames();
         TagGroupEnum[] values = TagGroupEnum.values();
@@ -286,7 +286,7 @@ public class EvaluateService {
         parameters.computeIfAbsent(key, k -> input);
     }
 
-    private void add(Map<String, Object> parameters, ExposureKeyEvent inputEk) {
+    private void add(Map<String, Object> parameters, Key inputEk) {
         final String key = inputEk.getName();
         //SeriesDataEvent inputSd = inputEk.getSeriesData();
         if (key != null) {

@@ -33,7 +33,7 @@ import lombok.ToString;
 @Builder
 @Entity
 @Table(name = "series_data_key")
-public class ExposureKeyEvent implements AbstractEvent<Long> {
+public class Key implements AbstractEvent<Long> {
 
     /** ignore @Transient transient properties */
     public static final String[] IGNORE = {"context", "paramType", "exclude", "seriesData", "children"};
@@ -78,7 +78,7 @@ public class ExposureKeyEvent implements AbstractEvent<Long> {
 
     @JsonProperty
     @Transient
-    private List<ExposureKeyEvent> children;
+    private List<Key> children;
 
     @ToString.Exclude
     @JsonProperty
@@ -88,12 +88,12 @@ public class ExposureKeyEvent implements AbstractEvent<Long> {
     @JsonIgnore
     @Transient
     public boolean isWildcard() {
-        return ExposureKeyTypeEnum.isWildcard(type);
+        return KeyTypeEnum.isWildcard(type);
     }
     @JsonIgnore
     @Transient
     public boolean isTemplate() {
-        return ExposureKeyTypeEnum.isTemplate(type);
+        return KeyTypeEnum.isTemplate(type);
     }
 
     public String entityName() {
@@ -132,16 +132,16 @@ public class ExposureKeyEvent implements AbstractEvent<Long> {
     /**
      *
      */
-    public static class ExposureKeyEventComparator implements Comparator<ExposureKeyEvent> {
-        private static ExposureKeyEventComparator instance = new ExposureKeyEventComparator(false);
-        public static ExposureKeyEventComparator getInstance() {return instance;}
-        private static ExposureKeyEventComparator instanceReverse = new ExposureKeyEventComparator(true);
-        public static ExposureKeyEventComparator getInstanceReverse() {return instanceReverse;}
+    public static class KeyComparator implements Comparator<Key> {
+        private static KeyComparator instance = new KeyComparator(false);
+        public static KeyComparator getInstance() {return instance;}
+        private static KeyComparator instanceReverse = new KeyComparator(true);
+        public static KeyComparator getInstanceReverse() {return instanceReverse;}
         private final boolean reverse;
-        private ExposureKeyEventComparator(boolean reverse) {this.reverse = reverse;}
-        public int compare(ExposureKeyEvent ek1, ExposureKeyEvent ek2) {
-            BigDecimal a = ek1 == null || ek1.seriesData == null ? null : ek1.seriesData.getExposure();
-            BigDecimal b = ek2 == null || ek2.seriesData == null ? null : ek2.seriesData.getExposure();
+        private KeyComparator(boolean reverse) {this.reverse = reverse;}
+        public int compare(Key k1, Key k2) {
+            BigDecimal a = k1 == null || k1.seriesData == null ? null : k1.seriesData.getExposure();
+            BigDecimal b = k2 == null || k2.seriesData == null ? null : k2.seriesData.getExposure();
             return BeanUtils.compareTo(a, b) * (reverse ? -1 : 1);
         }
     }

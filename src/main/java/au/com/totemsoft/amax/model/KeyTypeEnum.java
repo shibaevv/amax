@@ -7,7 +7,7 @@ import lombok.RequiredArgsConstructor;
 
 @Getter
 @RequiredArgsConstructor
-public enum ExposureKeyTypeEnum {
+public enum KeyTypeEnum {
 
     RAW("R"),
     AGGREGATED("A"),
@@ -30,11 +30,11 @@ public enum ExposureKeyTypeEnum {
      * @param s
      * @return
      */
-    public static ExposureKeyTypeEnum fromString(String s) {
+    public static KeyTypeEnum fromString(String s) {
         if (StringUtils.isNotBlank(s)) {
-            final boolean exposureKeyType = s.length() == 1;
-            for (ExposureKeyTypeEnum item : values()) {
-                if (exposureKeyType) {
+            final boolean keyType = s.length() == 1;
+            for (KeyTypeEnum item : values()) {
+                if (keyType) {
                     if (item.getType().equals(s)) {
                         return item;
                     }

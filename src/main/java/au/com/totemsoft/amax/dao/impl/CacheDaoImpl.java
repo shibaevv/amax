@@ -13,12 +13,12 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import au.com.totemsoft.amax.dao.CacheDao;
-import au.com.totemsoft.amax.dao.ExposureKeyRepository;
+import au.com.totemsoft.amax.dao.KeyRepository;
 import au.com.totemsoft.amax.dao.SeriesDataRepository;
-import au.com.totemsoft.amax.dao.cache.NamedCache.ExposureKeyEventCache;
+import au.com.totemsoft.amax.dao.cache.NamedCache.KeyCache;
 import au.com.totemsoft.amax.dao.cache.NamedCache.RuleEventCache;
 import au.com.totemsoft.amax.model.Context;
-import au.com.totemsoft.amax.model.ExposureKeyEvent;
+import au.com.totemsoft.amax.model.Key;
 import au.com.totemsoft.amax.model.RuleEvent;
 import au.com.totemsoft.amax.model.TagGroupEnum;
 import lombok.RequiredArgsConstructor;
@@ -32,15 +32,15 @@ public class CacheDaoImpl implements CacheDao {
     private final CacheManager cacheManager;
 
     private Cache ruleStore; // <Long::ruleId, RuleEvent>
-    private Cache ruleExposureKeyStore; // <Long::ruleId, List<ExposureKeyEvent>>
+    private Cache ruleKeyStore; // <Long::ruleId, List<Key>>
 
-    private final ExposureKeyRepository exposureKeyRepository;
+    private final KeyRepository keyRepository;
     private final SeriesDataRepository seriesDataRepository;
 
     @PostConstruct
     private void init() {
         this.ruleStore = cacheManager.getCache(RuleEventCache.findById);
-        this.ruleExposureKeyStore = cacheManager.getCache(ExposureKeyEventCache.findByRuleId);
+        this.ruleKeyStore = cacheManager.getCache(KeyCache.findByRuleId);
     }
 
     @Override
@@ -49,34 +49,34 @@ public class CacheDaoImpl implements CacheDao {
     }
 
     @Override
-    public Cache getRuleExposureKeyStore() {
-        return ruleExposureKeyStore;
+    public Cache getRuleKeyStore() {
+        return ruleKeyStore;
     }
 
-    /** pre-load/cache exposureKey(s) and data */
+    /** pre-load/cache key(s) and data */
     @Transactional(propagation = Propagation.REQUIRED, readOnly = true)
     @Override
-    public List<ExposureKeyEvent> findByRule(RuleEvent event, Context context) {
+    public List<Key> findByRule(RuleEvent event, Context context) {
         final long ruleId = event.getId();
-        List<ExposureKeyEvent> exposureKeys = exposureKeyRepository.findByRuleId(ruleId);
-        log.trace("[Thread {}] findByRule({}): {}", Thread.currentThread().getId(), ruleId, exposureKeys);
-        if (!exposureKeys.isEmpty()) {
+        List<Key> keys = keyRepository.findByRuleId(ruleId);
+        log.trace("[Thread {}] findByRule({}): {}", Thread.currentThread().getId(), ruleId, keys);
+        if (!keys.isEmpty()) {
             /*List<SeriesDataEvent> data = */seriesDataRepository.findByRuleId(ruleId, context.getDate());
         }
-        return exposureKeys;
+        return keys;
     }
 
-    /** pre-load/cache exposureKey(s) and data */
+    /** pre-load/cache key(s) and data */
     @Transactional(propagation = Propagation.REQUIRED, readOnly = true)
     @Override
-    public List<ExposureKeyEvent> findByWildcard(ExposureKeyEvent event, Context context) {
+    public List<Key> findByWildcard(Key event, Context context) {
         final String name = event.getName();
         final String wildcard = updateWildcard(name);
         if (wildcard == null) {
             return Collections.emptyList();
         }
         log.trace("[Thread {}] findByWildcard({})", Thread.currentThread().getId(), wildcard);
-        List<ExposureKeyEvent> result = exposureKeyRepository.findByWildcard(wildcard);
+        List<Key> result = keyRepository.findByWildcard(wildcard);
         if (!result.isEmpty()) {
             /*List<SeriesDataEvent> data = */seriesDataRepository.findByWildcard(wildcard.toLowerCase(), context.getDate());
         }

@@ -8,9 +8,9 @@ public interface NamedCache {
     String resultIsNull        = "#result == null";
     String resultIsEmpty       = "#result.isEmpty()";
 
-    public interface ExposureKeyEventCache {
+    public interface KeyCache {
         // cache name(s)
-        String findById        = "ExposureKeyEvent";
+        String findById        = "Key";
         String findByRuleId    = findById + ".findByRuleId";
         String findByWildcard  = findById + ".findByWildcard";
     }

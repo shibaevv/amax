@@ -4,13 +4,13 @@ import java.math.BigDecimal;
 
 import org.springframework.core.convert.converter.Converter;
 
-import au.com.totemsoft.amax.model.ExposureKeyEvent;
+import au.com.totemsoft.amax.model.Key;
 import au.com.totemsoft.amax.model.SeriesDataEvent;
 
-public class ExposureKeyEventToBigDecimalConverter implements Converter<ExposureKeyEvent, BigDecimal> {
+public class KeyToBigDecimalConverter implements Converter<Key, BigDecimal> {
 
     @Override
-    public BigDecimal convert(ExposureKeyEvent source) {
+    public BigDecimal convert(Key source) {
         SeriesDataEvent dependent = source.getSeriesData();
         return dependent == null ? null : dependent.getExposure();
     }

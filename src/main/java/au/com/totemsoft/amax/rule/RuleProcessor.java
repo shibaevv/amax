@@ -12,28 +12,28 @@ import au.com.totemsoft.amax.dao.CacheDao;
 import au.com.totemsoft.amax.dao.EntityNotFoundException;
 import au.com.totemsoft.amax.expression.EvaluateService;
 import au.com.totemsoft.amax.model.Context;
-import au.com.totemsoft.amax.model.ExposureKeyEvent;
+import au.com.totemsoft.amax.model.Key;
 import au.com.totemsoft.amax.model.RuleEvent;
 import au.com.totemsoft.amax.model.RuleInputEvent;
-import au.com.totemsoft.amax.tool.ExposureKeyProducer;
+import au.com.totemsoft.amax.tool.KeyProducer;
 import au.com.totemsoft.amax.tool.JsonHelper;
 
 @Component
 public class RuleProcessor extends AbstractProcessor<RuleEvent> {
 
     private final JsonHelper jsonHelper;
-    private final ExposureKeyProducer exposureKeyProducer;
+    private final KeyProducer keyProducer;
     private final EvaluateService evaluateService;
     private final CacheDao cacheDao;
 
     public RuleProcessor(
             JsonHelper jsonHelper,
-            ExposureKeyProducer exposureKeyProducer,
+            KeyProducer keyProducer,
             EvaluateService evaluateService,
             CacheDao cacheDao) {
         super("Rule Processor");
         this.jsonHelper = jsonHelper;
-        this.exposureKeyProducer = exposureKeyProducer;
+        this.keyProducer = keyProducer;
         this.evaluateService = evaluateService;
         this.cacheDao = cacheDao;
     }
@@ -44,7 +44,7 @@ public class RuleProcessor extends AbstractProcessor<RuleEvent> {
         trace(event, sequence, endOfBatch);
         final long ruleId = event.getId();
         // check if rule dependencies are complete
-        ExposureKeyEvent ekEvent = event.getExposureKey();
+        Key ekEvent = event.getKey();
         if (ekEvent == null) {
             store(event, sequence, endOfBatch);
             return;
@@ -53,8 +53,8 @@ public class RuleProcessor extends AbstractProcessor<RuleEvent> {
         store(ekEvent, sequence, endOfBatch);
         // now we can proceed with evaluation
         if (endOfBatch) {
-            ValueWrapper value = cacheDao.getRuleExposureKeyStore().get(ruleId);
-            List<ExposureKeyEvent> eks = (List<ExposureKeyEvent>) value.get();
+            ValueWrapper value = cacheDao.getRuleKeyStore().get(ruleId);
+            List<Key> eks = (List<Key>) value.get();
             evaluateService.evaluate(event, eks);
         }
     }
@@ -72,44 +72,44 @@ public class RuleProcessor extends AbstractProcessor<RuleEvent> {
         }
         final Context context = event.getContext();
         // pre-load caches
-        /*List<ExposureKeyEvent> eks = */cacheDao.findByRule(event, context);
+        /*List<Key> eks = */cacheDao.findByRule(event, context);
         //
-        CharBuffer[] exposureKeys = new CharBuffer[inputs.size()];
+        CharBuffer[] keys = new CharBuffer[inputs.size()];
         int i = 0;
         for (RuleInputEvent item : inputs) {
             //log(item, i, false);
-            ExposureKeyEvent ek = ExposureKeyEvent.builder()
+            Key ek = Key.builder()
                 .id(item.getKeyId())
                 .context(context)
                 .build();
             ek.setParamType(item.getParamType());
-            exposureKeys[i++] = jsonHelper.toCharBuffer(ek);
+            keys[i++] = jsonHelper.toCharBuffer(ek);
         }
-        exposureKeyProducer.onData(exposureKeys);
+        keyProducer.onData(keys);
     }
 
     @SuppressWarnings("unchecked")
-    private void store(ExposureKeyEvent event, long sequence, boolean endOfBatch) throws Exception {
+    private void store(Key event, long sequence, boolean endOfBatch) throws Exception {
         debug(event, sequence, endOfBatch);
         if (event.getSeriesData() != null) debug(event.getSeriesData(), sequence, endOfBatch);
         final Context context = event.getContext();
         final long ruleId = context.getRuleId();
-        final ValueWrapper value = cacheDao.getRuleExposureKeyStore().get(ruleId);
-        final List<ExposureKeyEvent> exposureKeys;
+        final ValueWrapper value = cacheDao.getRuleKeyStore().get(ruleId);
+        final List<Key> keys;
         if (value == null) {
-            exposureKeys = new ArrayList<>();
-            cacheDao.getRuleExposureKeyStore().put(ruleId, exposureKeys);
+            keys = new ArrayList<>();
+            cacheDao.getRuleKeyStore().put(ruleId, keys);
         }
         else {
-            exposureKeys = (List<ExposureKeyEvent>) value.get();
+            keys = (List<Key>) value.get();
         }
-        if (!exposureKeys.contains(event)) {
-            exposureKeys.add(event);
+        if (!keys.contains(event)) {
+            keys.add(event);
         }
         else {
-            int idx = exposureKeys.indexOf(event);
-            //ExposureKeyEvent eventCached = exposureKeys.get(idx);
-            exposureKeys.set(idx, event);
+            int idx = keys.indexOf(event);
+            //Key eventCached = keys.get(idx);
+            keys.set(idx, event);
         }
     }
 

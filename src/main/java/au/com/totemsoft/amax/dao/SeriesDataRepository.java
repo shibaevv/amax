@@ -29,7 +29,7 @@ public interface SeriesDataRepository extends JpaRepository<SeriesDataEvent, Lon
     List<SeriesDataEvent> findByRuleId(@Param("ruleId") long ruleId, @Param("date") Date date);
 
     @Cacheable(value = SeriesDataEventCache.findByWildcard, key = "#wildcard")
-    @Query("SELECT sd FROM SeriesDataEvent sd, ExposureKeyEvent ek WHERE LOWER(ek.name) LIKE :wildcard AND ek.type IN ('R', 'A') AND sd.date = :date AND sd.keyId = ek.id")
+    @Query("SELECT sd FROM SeriesDataEvent sd, Key ek WHERE LOWER(ek.name) LIKE :wildcard AND ek.type IN ('R', 'A') AND sd.date = :date AND sd.keyId = ek.id")
     @Transactional(propagation = Propagation.REQUIRED, readOnly = true)
     List<SeriesDataEvent> findByWildcard(@Param("wildcard") String wildcard, @Param("date") Date date);
 

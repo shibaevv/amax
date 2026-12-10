@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component;
 import au.com.totemsoft.amax.AbstractProcessor;
 import au.com.totemsoft.amax.model.BatchStore;
 import au.com.totemsoft.amax.model.Context;
-import au.com.totemsoft.amax.model.ExposureKeyEvent;
+import au.com.totemsoft.amax.model.Key;
 import au.com.totemsoft.amax.model.LongCharBufferPair;
 import au.com.totemsoft.amax.model.RuleEvent;
 import au.com.totemsoft.amax.model.SeriesDataEvent;
@@ -23,18 +23,18 @@ import lombok.extern.log4j.Log4j2;
 
 @Component
 @Log4j2
-public class ExposureKeyProcessor extends AbstractProcessor<ExposureKeyEvent> {
+public class KeyProcessor extends AbstractProcessor<Key> {
 
     private final JsonHelper jsonHelper;
     private final RuleProducer ruleProducer;
     private final SeriesDataProducer seriesDataProducer;
     private final BatchStore batchStore;
 
-    public ExposureKeyProcessor(
+    public KeyProcessor(
             JsonHelper jsonHelper,
             @Qualifier("ruleProducer") RuleProducer ruleProducer,
             SeriesDataProducer seriesDataProducer) {
-        super("ExposureKey Processor");
+        super("Key Processor");
         this.jsonHelper = jsonHelper;
         this.ruleProducer = ruleProducer;
         this.seriesDataProducer = seriesDataProducer;
@@ -42,7 +42,7 @@ public class ExposureKeyProcessor extends AbstractProcessor<ExposureKeyEvent> {
     }
 
     @Override
-    public void onEvent(ExposureKeyEvent event, long sequence, boolean endOfBatch) throws Exception {
+    public void onEvent(Key event, long sequence, boolean endOfBatch) throws Exception {
         final Long keyId = event.getId();
         final Context context = event.getContext();
         final Date date = context.getDate();
@@ -60,15 +60,15 @@ public class ExposureKeyProcessor extends AbstractProcessor<ExposureKeyEvent> {
             RuleEvent r = RuleEvent.builder()
                 .id(ruleId)
                 .context(context)
-                .exposureKey(event)
+                .key(event)
                 .build();
             batchStore.put(ruleId, new LongCharBufferPair(keyId, jsonHelper.toCharBuffer(r)));
             if (CollectionUtils.isNotEmpty(event.getChildren())) {
-                for (ExposureKeyEvent item : event.getChildren()) {
+                for (Key item : event.getChildren()) {
                     r = RuleEvent.builder()
                         .id(ruleId)
                         .context(context)
-                        .exposureKey(item)
+                        .key(item)
                         .build();
                     batchStore.put(ruleId, new LongCharBufferPair(keyId, jsonHelper.toCharBuffer(r)));
                 }
@@ -100,7 +100,7 @@ public class ExposureKeyProcessor extends AbstractProcessor<ExposureKeyEvent> {
             List<LongCharBufferPair> items = batchStore.get(ruleId);
             for (LongCharBufferPair item : items) {
                 RuleEvent r = jsonHelper.fromCharBuffer(item.getValue(), RuleEvent.class);
-                ExposureKeyEvent ek = r.getExposureKey();
+                Key ek = r.getKey();
                 if (keyId.equals(ek.getId())) {
                     SeriesDataEvent sd = event.getSeriesData();
                     if (sd != null && sd.getId() != null) {
@@ -113,12 +113,12 @@ public class ExposureKeyProcessor extends AbstractProcessor<ExposureKeyEvent> {
             }
             if (endOfBatch) {
                 items = batchStore.remove(ruleId);
-                CharBuffer[] exposureKeys = new CharBuffer[items.size()];
+                CharBuffer[] keys = new CharBuffer[items.size()];
                 int i = 0;
                 for (LongCharBufferPair item : items) {
-                    exposureKeys[i++] = item.getValue();
+                    keys[i++] = item.getValue();
                 }
-                ruleProducer.onData(exposureKeys);
+                ruleProducer.onData(keys);
             }
         }
     }

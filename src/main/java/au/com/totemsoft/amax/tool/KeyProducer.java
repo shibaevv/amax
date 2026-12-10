@@ -6,20 +6,20 @@ import org.springframework.stereotype.Component;
 
 import com.lmax.disruptor.RingBuffer;
 
-import au.com.totemsoft.amax.model.ExposureKeyEvent;
-import au.com.totemsoft.amax.model.translator.ExposureKeyEventTranslator;
+import au.com.totemsoft.amax.model.Key;
+import au.com.totemsoft.amax.model.translator.KeyTranslator;
 
 /**
  * publishing messages is via the Event Publisher/Event Translator portion of
  * the API
  */
 @Component
-public class ExposureKeyProducer {
+public class KeyProducer {
 
-    private final RingBuffer<ExposureKeyEvent> ringBuffer;
-    private final ExposureKeyEventTranslator translator;
+    private final RingBuffer<Key> ringBuffer;
+    private final KeyTranslator translator;
 
-    public ExposureKeyProducer(ExposureKeyDisruptor disruptor, ExposureKeyEventTranslator translator) {
+    public KeyProducer(KeyDisruptor disruptor, KeyTranslator translator) {
         this.ringBuffer = disruptor.getRingBuffer();
         this.translator = translator;
     }

@@ -20,7 +20,7 @@ public class RulePostProcessor extends AbstractProcessor<RuleEvent> {
 
     @Override
     public void onEvent(RuleEvent event, long sequence, boolean endOfBatch) throws Exception {
-        SeriesDataEvent outputSd = event.getExposureKey().getSeriesData();
+        SeriesDataEvent outputSd = event.getKey().getSeriesData();
         if (outputSd.getId() != null) {
             warn(outputSd, sequence, endOfBatch);
         }

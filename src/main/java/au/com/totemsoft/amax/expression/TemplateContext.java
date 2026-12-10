@@ -12,8 +12,8 @@ import org.apache.commons.lang3.ArrayUtils;
 import org.springframework.stereotype.Component;
 
 import au.com.totemsoft.amax.ServiceException;
-import au.com.totemsoft.amax.model.ExposureKeyEvent;
-import au.com.totemsoft.amax.model.ExposureKeyEvent.ExposureKeyEventComparator;
+import au.com.totemsoft.amax.model.Key;
+import au.com.totemsoft.amax.model.Key.KeyComparator;
 import au.com.totemsoft.amax.model.SeriesDataEvent;
 import au.com.totemsoft.amax.model.TagGroupEnum;
 import lombok.extern.log4j.Log4j2;
@@ -53,74 +53,74 @@ public class TemplateContext {
 
     /**
      * #MULT( #TMPL( #T1 ), 0.5 )
-     * @param arguments - eg {ExposureKeyEvent, ExposureKeyEvent[], ExposureKeyEvent}
+     * @param arguments - eg {Key, Key[], Key}
      * @return
      */
-    public static ExposureKeyEvent[] tmpl(final Object... arguments) {
-        ExposureKeyEvent[] result = incl(arguments);
+    public static Key[] tmpl(final Object... arguments) {
+        Key[] result = incl(arguments);
         return result;
     }
 
     /**
      * #BSTOF( 5, #INCL( #W1, #EXCL( #W2, #W3 ), #W4 ) )
-     * @param arguments - eg {ExposureKeyEvent, ExposureKeyEvent[], ExposureKeyEvent}
+     * @param arguments - eg {Key, Key[], Key}
      * @return
      */
-    public static ExposureKeyEvent[] bstof(Integer order, final Object... arguments) {
-        ExposureKeyEvent[] result = incl(arguments);
-        Arrays.sort(result, ExposureKeyEventComparator.getInstanceReverse());
+    public static Key[] bstof(Integer order, final Object... arguments) {
+        Key[] result = incl(arguments);
+        Arrays.sort(result, KeyComparator.getInstanceReverse());
         return ArrayUtils.subarray(result, 0, order);
     }
 
     /**
      * #WSTOF( 5, #INCL( #W1, #EXCL( #W2, #W3 ), #W4 ) )
-     * @param arguments - eg {ExposureKeyEvent, ExposureKeyEvent[], ExposureKeyEvent}
+     * @param arguments - eg {Key, Key[], Key}
      * @return
      */
-    public static ExposureKeyEvent[] wstof(Integer order, final Object... arguments) {
-        ExposureKeyEvent[] result = incl(arguments);
-        Arrays.sort(result, ExposureKeyEventComparator.getInstance());
+    public static Key[] wstof(Integer order, final Object... arguments) {
+        Key[] result = incl(arguments);
+        Arrays.sort(result, KeyComparator.getInstance());
         return ArrayUtils.subarray(result, 0, order);
     }
 
     /**
      * #INCL( #W1, #EXCL( #W2, #W3 ), #W4 )
-     * @param arguments - eg {ExposureKeyEvent, ExposureKeyEvent[], ExposureKeyEvent}
+     * @param arguments - eg {Key, Key[], Key}
      * @return
      */
-    public static ExposureKeyEvent[] incl(final Object... arguments) {
-        List<ExposureKeyEvent> result = new ArrayList<>();
+    public static Key[] incl(final Object... arguments) {
+        List<Key> result = new ArrayList<>();
         incl(result, arguments);
         log.info("incl: {}", result);
-        return result.toArray(new ExposureKeyEvent[0]);
+        return result.toArray(new Key[0]);
     }
-    private static void incl(List<ExposureKeyEvent> result, final Object... arguments) {
+    private static void incl(List<Key> result, final Object... arguments) {
         for (Object argument : arguments) {
             if (argument == null) {
                 continue;
             }
-            if (argument instanceof ExposureKeyEvent) {
-                inclExposureKeyEvent(result, (ExposureKeyEvent) argument);
+            if (argument instanceof Key) {
+                inclKeyEvent(result, (Key) argument);
             }
-            else if (argument instanceof ExposureKeyEvent[])  {
-                inclExposureKeyEvent(result, (ExposureKeyEvent[]) argument);
+            else if (argument instanceof Key[])  {
+                inclKeyEvent(result, (Key[]) argument);
             }
             else {
                 // TODO:
             }
         }
     }
-    private static void inclExposureKeyEvent(List<ExposureKeyEvent> result, final ExposureKeyEvent... arguments) {
-        for (ExposureKeyEvent argument : arguments) {
-            log.info("inclExposureKeyEvent: {}", argument);
+    private static void inclKeyEvent(List<Key> result, final Key... arguments) {
+        for (Key argument : arguments) {
+            log.info("inclKeyEvent: {}", argument);
             if (argument == null) {
                 continue;
             }
             if (argument.isWildcard()) {
-                List<ExposureKeyEvent> children = argument.getChildren();
+                List<Key> children = argument.getChildren();
                 if (CollectionUtils.isNotEmpty(children)) {
-                    for (Iterator<ExposureKeyEvent> iter = children.iterator(); iter.hasNext(); ) {
-                        ExposureKeyEvent child = iter.next();
+                    for (Iterator<Key> iter = children.iterator(); iter.hasNext(); ) {
+                        Key child = iter.next();
                         if (child != null && !child.isExclude()) {
                             if (!result.contains(child)) {
                                 result.add(child);
@@ -140,40 +140,40 @@ public class TemplateContext {
 
     /**
      * #EXCL( #W1, #INCL( #W2, #W3 ), #W4 )
-     * @param arguments - eg {ExposureKeyEvent, ExposureKeyEvent[], ExposureKeyEvent}
+     * @param arguments - eg {Key, Key[], Key}
      * @return
      */
-    public static ExposureKeyEvent[] excl(final Object... arguments) {
-        List<ExposureKeyEvent> result = new ArrayList<>();
+    public static Key[] excl(final Object... arguments) {
+        List<Key> result = new ArrayList<>();
         excl(result, arguments);
-        return result.toArray(new ExposureKeyEvent[0]);
+        return result.toArray(new Key[0]);
     }
-    private static void excl(List<ExposureKeyEvent> result, final Object... arguments) {
+    private static void excl(List<Key> result, final Object... arguments) {
         for (Object argument : arguments) {
             if (argument == null) {
                 continue;
             }
-            if (argument instanceof ExposureKeyEvent) {
-                exclExposureKeyEvent(result, (ExposureKeyEvent) argument);
+            if (argument instanceof Key) {
+                exclKeyEvent(result, (Key) argument);
             }
-            else if (argument instanceof ExposureKeyEvent[])  {
-                exclExposureKeyEvent(result, (ExposureKeyEvent[]) argument);
+            else if (argument instanceof Key[])  {
+                exclKeyEvent(result, (Key[]) argument);
             }
             else {
                 // TODO:
             }
         }
     }
-    private static void exclExposureKeyEvent(List<ExposureKeyEvent> result, final ExposureKeyEvent... arguments) {
-        for (ExposureKeyEvent argument : arguments) {
+    private static void exclKeyEvent(List<Key> result, final Key... arguments) {
+        for (Key argument : arguments) {
             if (argument == null) {
                 continue;
             }
             if (argument.isWildcard()) {
-                List<ExposureKeyEvent> children = argument.getChildren();
+                List<Key> children = argument.getChildren();
                 if (CollectionUtils.isNotEmpty(children)) {
-                    for (Iterator<ExposureKeyEvent> iter = children.iterator(); iter.hasNext(); ) {
-                        ExposureKeyEvent child = iter.next();
+                    for (Iterator<Key> iter = children.iterator(); iter.hasNext(); ) {
+                        Key child = iter.next();
                         if (child != null && !result.contains(child)) {
                             child.setExclude(true);
                             result.add(child);
@@ -191,26 +191,26 @@ public class TemplateContext {
 
     /**
      * #ITR( #TMPL( #T1 ), #SUM( #INCL( #W2 ) ) )
-     * @param arguments - eg {ExposureKeyEvent, ExposureKeyEvent[], ExposureKeyEvent}
-     * @param functionArguments - eg {Method, ExposureKeyEvent[]}
+     * @param arguments - eg {Key, Key[], Key}
+     * @param functionArguments - eg {Method, Key[]}
      * @return
      */
     public static Object[] itr(final Object[] arguments, final FunctionArguments functionArguments) {
         // find tagTypeId to iterate over
-        ExposureKeyEvent[] eks = incl(arguments);
+        Key[] eks = incl(arguments);
         int idx = findWildcardTagIndex(eks);
         List<String> tags = findWildcardTags(eks, idx);
         //
         Method f = functionArguments.getFunction();
-        List<ExposureKeyEvent> fArguments = new ArrayList<>();
+        List<Key> fArguments = new ArrayList<>();
         incl(fArguments, functionArguments.getArguments());
         //
         List<Object> result = new ArrayList<>();
         for (String tag : tags) {
             Long outputKeyId = null;
-            List<ExposureKeyEvent> tagEks = new ArrayList<>();
-            for (Iterator<ExposureKeyEvent> iter = fArguments.iterator(); iter.hasNext(); ) {
-                ExposureKeyEvent ek = iter.next();
+            List<Key> tagEks = new ArrayList<>();
+            for (Iterator<Key> iter = fArguments.iterator(); iter.hasNext(); ) {
+                Key ek = iter.next();
                 if (ek.containTag(idx, tag)) {
                     outputKeyId = ek.getId();
                     tagEks.add(ek);
@@ -251,8 +251,8 @@ public class TemplateContext {
      * @param eks
      * @return tagIndex (0 based) @see TagGroupEnum
      */
-    private static int findWildcardTagIndex(ExposureKeyEvent[] eks) {
-        for (ExposureKeyEvent ek : eks) {
+    private static int findWildcardTagIndex(Key[] eks) {
+        for (Key ek : eks) {
             if (ek.isWildcard()) {
                 int idx = 0;
                 for (String tagName : ek.tagNames()) {
@@ -267,9 +267,9 @@ public class TemplateContext {
         throw new ServiceException("No wildcard found in " + Arrays.asList(eks));
     }
 
-    private static List<String> findWildcardTags(ExposureKeyEvent[] eks, int idx) {
+    private static List<String> findWildcardTags(Key[] eks, int idx) {
         List<String> result = new ArrayList<>();
-        for (ExposureKeyEvent ek : eks) {
+        for (Key ek : eks) {
             if (!ek.isWildcard()) {
                 result.add(ek.tagNames()[idx]);
             }
