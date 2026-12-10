@@ -24,7 +24,6 @@ public class TemplateContext {
      * registering user defined functions
      */
     public static final Method
-        //sum, multiply,
         tmpl,
         bstof, wstof,
         incl, excl,
@@ -33,9 +32,6 @@ public class TemplateContext {
         ;
     static {
         try {
-            //sum         = TemplateContext.class.getDeclaredMethod("sum",         new Class<?>[] {Object[].class});
-            //multiply    = TemplateContext.class.getDeclaredMethod("multiply",    new Class<?>[] {Object[].class});
-            //
             tmpl        = TemplateContext.class.getDeclaredMethod("tmpl",        new Class<?>[] {Object[].class});
             //
             bstof       = TemplateContext.class.getDeclaredMethod("bstof",       new Class<?>[] {Integer.class, Object[].class});
@@ -71,7 +67,7 @@ public class TemplateContext {
     public static ExposureKeyEvent[] bstof(Integer order, final Object... arguments) {
         ExposureKeyEvent[] result = incl(arguments);
         Arrays.sort(result, ExposureKeyEventComparator.getInstanceReverse());
-        return (ExposureKeyEvent[]) ArrayUtils.subarray(result, 0, order);
+        return ArrayUtils.subarray(result, 0, order);
     }
 
     /**
@@ -82,7 +78,7 @@ public class TemplateContext {
     public static ExposureKeyEvent[] wstof(Integer order, final Object... arguments) {
         ExposureKeyEvent[] result = incl(arguments);
         Arrays.sort(result, ExposureKeyEventComparator.getInstance());
-        return (ExposureKeyEvent[]) ArrayUtils.subarray(result, 0, order);
+        return ArrayUtils.subarray(result, 0, order);
     }
 
     /**
