@@ -15,7 +15,7 @@ import au.com.totemsoft.amax.ServiceException;
 import au.com.totemsoft.amax.model.Key;
 import au.com.totemsoft.amax.model.Key.KeyComparator;
 import au.com.totemsoft.amax.model.SeriesDataEvent;
-import au.com.totemsoft.amax.model.TagGroupEnum;
+import au.com.totemsoft.amax.model.Tag;
 import lombok.extern.log4j.Log4j2;
 
 @Component
@@ -34,17 +34,17 @@ public class TemplateContext {
         ;
     static {
         try {
-            tmpl        = TemplateContext.class.getDeclaredMethod("tmpl",        new Class<?>[] {Object[].class});
+            tmpl        = TemplateContext.class.getDeclaredMethod("tmpl",        Object[].class);
             //
-            bstof       = TemplateContext.class.getDeclaredMethod("bstof",       new Class<?>[] {Integer.class, Object[].class});
-            wstof       = TemplateContext.class.getDeclaredMethod("wstof",       new Class<?>[] {Integer.class, Object[].class});
+            bstof       = TemplateContext.class.getDeclaredMethod("bstof",       Integer.class, Object[].class);
+            wstof       = TemplateContext.class.getDeclaredMethod("wstof",       Integer.class, Object[].class);
             //
-            incl        = TemplateContext.class.getDeclaredMethod("incl",        new Class<?>[] {Object[].class});
-            excl        = TemplateContext.class.getDeclaredMethod("excl",        new Class<?>[] {Object[].class});
+            incl        = TemplateContext.class.getDeclaredMethod("incl",        Object[].class);
+            excl        = TemplateContext.class.getDeclaredMethod("excl",        Object[].class);
             //
-            itr         = TemplateContext.class.getDeclaredMethod("itr",         new Class<?>[] {Object[].class, FunctionArguments.class});
-            itrSum      = TemplateContext.class.getDeclaredMethod("itrSum",      new Class<?>[] {Object[].class});
-            itrMultiply = TemplateContext.class.getDeclaredMethod("itrMultiply", new Class<?>[] {Object[].class});
+            itr         = TemplateContext.class.getDeclaredMethod("itr",         Object[].class, FunctionArguments.class);
+            itrSum      = TemplateContext.class.getDeclaredMethod("itrSum",      Object[].class);
+            itrMultiply = TemplateContext.class.getDeclaredMethod("itrMultiply", Object[].class);
         }
         catch (NoSuchMethodException e) {
             throw new SecurityException(e.getMessage(), e);
@@ -91,7 +91,7 @@ public class TemplateContext {
     public static Key[] incl(final Object... arguments) {
         List<Key> result = new ArrayList<>();
         incl(result, arguments);
-        log.info("incl: {}", result);
+        log.info("incl({}): {}", arguments, result);
         return result.toArray(new Key[0]);
     }
     private static void incl(List<Key> result, final Object... arguments) {
@@ -198,6 +198,7 @@ public class TemplateContext {
     public static Object[] itr(final Object[] arguments, final FunctionArguments functionArguments) {
         // find tagTypeId to iterate over
         Key[] eks = incl(arguments);
+        log.info("keys={}", eks);
         int idx = findWildcardTagIndex(eks);
         List<String> tags = findWildcardTags(eks, idx);
         //
@@ -218,7 +219,7 @@ public class TemplateContext {
                 }
             }
             try {
-                BigDecimal exposure = (BigDecimal) f.invoke(null, new Object[] {tagEks.toArray()});
+                BigDecimal exposure = (BigDecimal) f.invoke(null, tagEks.toArray());
                 if (outputKeyId != null) {
                     SeriesDataEvent outputSd = SeriesDataEvent.builder()
                         .keyId(outputKeyId)
@@ -247,21 +248,17 @@ public class TemplateContext {
         return new FunctionArguments(ExpressionUtils.multiply, arguments);
     }
 
-    /**
-     * @param eks
-     * @return tagIndex (0 based) @see TagGroupEnum
-     */
     private static int findWildcardTagIndex(Key[] eks) {
         for (Key ek : eks) {
             if (ek.isWildcard()) {
                 int idx = 0;
                 for (String tagName : ek.tagNames()) {
-                    if (TagGroupEnum.WILDCARD_TAG.equals(tagName)) {
+                    if (Tag.WILDCARD_TAG.equals(tagName)) {
                         return idx;
                     }
                     idx++;
                 }
-                throw new ServiceException("No wildcard " + TagGroupEnum.WILDCARD_TAG + " found in " + ek);
+                throw new ServiceException("No wildcard found in " + ek);
             }
         }
         throw new ServiceException("No wildcard found in " + Arrays.asList(eks));

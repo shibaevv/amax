@@ -1,6 +1,7 @@
 package au.com.totemsoft.amax.model.translator;
 
 import java.nio.CharBuffer;
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
@@ -16,12 +17,14 @@ import au.com.totemsoft.amax.model.SeriesDataEvent;
 import au.com.totemsoft.amax.tool.BeanUtils;
 import au.com.totemsoft.amax.tool.JsonHelper;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.log4j.Log4j2;
 
 /**
  *  Lambda-style API - getting ready for Java 8 Functional Interfaces
  */
 @Component
 @RequiredArgsConstructor
+@Log4j2
 public class KeyTranslator extends AbstractEventTranslator<Key> {
 
     private final JsonHelper jsonHelper;
@@ -49,23 +52,27 @@ public class KeyTranslator extends AbstractEventTranslator<Key> {
                 // check for wildcard
                 // TODO: improve Key.children ???
                 if (event.isWildcard()) {
+                    //info(event, sequence, Optional.empty());
                     final Context context = event.getContext();
+                    final Date date = context.getDate();
                     final Integer paramType = event.getParamType();
                     // pre-load caches
                     // TODO: RefData [] and [?], eg W2=BANK.DERIVATIVES.[MKT_REGION__DIVISION__DRVS].EQU.MARKET.WEIGHTED_MARKET.P/V.[?]
-                    List<Key> eks = cacheDao.findByWildcard(event, context);
-                    for (Key ek : eks) {
-                        if (ek.getParamType() == null) {
-                            ek.setParamType(paramType);
+                    final List<Key> keys = cacheDao.findByWildcard(event, context);
+                    //log.info("cacheDao.findByWildcard({}) -> keys: {}", event, keys);
+                    for (Key key : keys) {
+                        if (key.getParamType() == null) {
+                            key.setParamType(paramType);
                         }
-                        SeriesDataEvent sd = seriesDataRepository.findByKeyIdAndDate(ek.getId(), context.getDate())
+                        final SeriesDataEvent sd = seriesDataRepository.findByKeyIdAndDate(key.getId(), date)
                             .orElse(null);
-                        ek.setSeriesData(sd);
+                        //log.info("findByKeyIdAndDate({}, {}) -> {}", key.getId(), date, sd);
+                        key.setSeriesData(sd);
                     }
-                    event.setChildren(eks);
+                    event.setChildren(keys);
                 }
             }
-            debug(event, sequence, Optional.empty());
+            info(event, sequence, Optional.empty());
         } catch (Exception e) {
             throw new IllegalArgumentException(e);
         }

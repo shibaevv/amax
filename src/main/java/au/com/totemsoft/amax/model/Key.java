@@ -62,6 +62,18 @@ public class Key implements AbstractEvent<Long> {
     @Column(name = "currency_code", nullable = false)
     private String currency;
 
+//    //@Size(min = 2)
+//    @ManyToMany(fetch = FetchType.LAZY)
+//    @JoinTable(name = "key_tag",
+//        joinColumns = @JoinColumn(name = "key_id", referencedColumnName = "key_id"),
+//        inverseJoinColumns = @JoinColumn(name = "tag_id", referencedColumnName = "tag_id"))
+//    private List<Tag> tags;
+
+    @JsonProperty
+    @NaturalId(mutable = true)
+    @Column(name = "key_alias")
+    private String alias;
+
     // from RuleInputEvent
     @JsonProperty
     @Transient
@@ -96,12 +108,8 @@ public class Key implements AbstractEvent<Long> {
         return KeyTypeEnum.isTemplate(type);
     }
 
-    public String entityName() {
-        return name.substring(0, name.indexOf(SEPARATOR));
-    }
-
     public String[] tagNames() {
-        return name.split(SEPARATOR_REGEX);
+        return alias.split(SEPARATOR_REGEX);
     }
 
     public boolean containTag(int idx, String tag) {

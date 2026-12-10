@@ -20,7 +20,8 @@ import au.com.totemsoft.amax.dao.cache.NamedCache.RuleEventCache;
 import au.com.totemsoft.amax.model.Context;
 import au.com.totemsoft.amax.model.Key;
 import au.com.totemsoft.amax.model.RuleEvent;
-import au.com.totemsoft.amax.model.TagGroupEnum;
+import au.com.totemsoft.amax.model.SeriesDataEvent;
+import au.com.totemsoft.amax.model.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
@@ -69,16 +70,19 @@ public class CacheDaoImpl implements CacheDao {
     /** pre-load/cache key(s) and data */
     @Transactional(propagation = Propagation.REQUIRED, readOnly = true)
     @Override
-    public List<Key> findByWildcard(Key event, Context context) {
-        final String name = event.getName();
-        final String wildcard = updateWildcard(name);
+    public List<Key> findByWildcard(Key key, Context context) {
+        final String alias = key.getAlias();
+        final String wildcard = updateWildcard(alias);
+        //log.info("findByWildcard: alias={}, wildcard={}", alias, wildcard);
         if (wildcard == null) {
             return Collections.emptyList();
         }
-        log.trace("[Thread {}] findByWildcard({})", Thread.currentThread().getId(), wildcard);
         List<Key> result = keyRepository.findByWildcard(wildcard);
+        //log.info("findByWildcard({}): result={}", wildcard, result);
         if (!result.isEmpty()) {
-            /*List<SeriesDataEvent> data = */seriesDataRepository.findByWildcard(wildcard.toLowerCase(), context.getDate());
+            //List<SeriesDataEvent> data = 
+            seriesDataRepository.findByWildcard(wildcard, context.getDate());
+            //log.info("findByWildcard({}): result={}", wildcard, data);
         }
         return result;
     }
@@ -90,14 +94,14 @@ public class CacheDaoImpl implements CacheDao {
         final String WILDCARD_SQL = "%";
         final String WILDCARD_SQL_PRESERVE = "[" + WILDCARD_SQL + "]";
         // just to be safe
-        if (!StringUtils.contains(name, TagGroupEnum.WILDCARD_TAG)) {
+        if (!StringUtils.contains(name, Tag.WILDCARD_TAG)) {
             return null;
         }
         // encode '%' character() for sql like criteria
         if (StringUtils.contains(name, WILDCARD_SQL)) {
             name = name.replace(WILDCARD_SQL, WILDCARD_SQL_PRESERVE);
         }
-        name = name.replace(TagGroupEnum.WILDCARD_TAG, WILDCARD_SQL);
+        name = name.replace(Tag.WILDCARD_TAG, WILDCARD_SQL);
         return name;
     }
 

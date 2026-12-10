@@ -30,10 +30,6 @@ public class ExpressionUtils {
     /** expressionParser */
     private final ExpressionParser expressionParser = new SpelExpressionParser();
 
-    public <T> T evaluate(IAnalytics analytics, Map<String, Object> parameters, Class<T> desiredResultType)
-        throws ParseException, EvaluationException {
-        return evaluate(getEvaluationContext(), analytics.getExpression(), parameters, desiredResultType);
-    }
     public <T> T evaluate(final EvaluationContext context, String expression, Map<String, Object> parameters, Class<T> desiredResultType)
         throws ParseException, EvaluationException {
         for (Entry<String, Object> entry : parameters.entrySet()) {
@@ -44,17 +40,13 @@ public class ExpressionUtils {
 
     /**
      * 
-     * @param analytics
+     * @param expression
      * @param parameter
      * @param desiredResultType
      * @return
      * @throws ParseException an exception occurred during parsing
      * @throws EvaluationException if there is a problem during evaluation
      */
-    public <T> T evaluate(IAnalytics analytics, Pair<String, Object> parameter, Class<T> desiredResultType)
-        throws ParseException, EvaluationException {
-        return evaluate(getEvaluationContext(), analytics.getExpression(), parameter, desiredResultType);
-    }
     public <T> T evaluate(final EvaluationContext context, String expression, Pair<String, Object> parameter, Class<T> desiredResultType)
         throws ParseException, EvaluationException {
         context.setVariable(parameter.getKey(), parameter.getValue());

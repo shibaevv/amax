@@ -22,7 +22,7 @@ public interface KeyRepository extends JpaRepository<Key, Long> {
     List<Key> findByRuleId(@Param("ruleId") long ruleId);
 
     @Cacheable(value = KeyCache.findByWildcard, key = "#wildcard")
-    @Query("FROM Key WHERE LOWER(name) LIKE :wildcard AND type IN ('R', 'A')")
+    @Query("FROM Key WHERE LOWER(alias) LIKE LOWER(:wildcard) AND type IN ('R', 'A')")
     @Transactional(propagation = Propagation.REQUIRED, readOnly = true)
     List<Key> findByWildcard(@Param("wildcard") String wildcard);
 

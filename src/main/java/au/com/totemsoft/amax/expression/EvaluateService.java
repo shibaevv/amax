@@ -12,6 +12,7 @@ import java.util.Map;
 
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.text.similarity.LevenshteinDistance;
 import org.springframework.expression.EvaluationContext;
 import org.springframework.expression.TypeConverter;
 import org.springframework.expression.spel.support.StandardEvaluationContext;
@@ -25,7 +26,6 @@ import au.com.totemsoft.amax.model.Key;
 import au.com.totemsoft.amax.model.RuleEvent;
 import au.com.totemsoft.amax.model.RuleInputEvent;
 import au.com.totemsoft.amax.model.SeriesDataEvent;
-import au.com.totemsoft.amax.model.TagGroupEnum;
 import au.com.totemsoft.amax.model.translator.RuleEventTranslator;
 import au.com.totemsoft.amax.tool.BeanUtils;
 import au.com.totemsoft.amax.tool.RuleDisruptor;
@@ -36,6 +36,8 @@ import lombok.extern.log4j.Log4j2;
 @Component
 @Log4j2
 public class EvaluateService {
+
+    private final LevenshteinDistance levenshtein = LevenshteinDistance.getDefaultInstance();
 
     private final ExpressionUtils expressionUtils;
 
@@ -119,8 +121,11 @@ public class EvaluateService {
                 if (outputKeyId.equals(input.getKeyId())) {
                     Key inputEk = findMatch(eks, input);
                     if (inputEk != null) {
-                        //log.info("1). inputEk: {}", inputEk);
-                        baseCurrency = inputEk.getSeriesData().getBaseCurrency();
+                        log.info("1). inputEk: {}", inputEk);
+                        final SeriesDataEvent sd = inputEk.getSeriesData();
+                        if (sd != null) {
+                            baseCurrency = sd.getBaseCurrency();
+                        }
                         add(parameters, inputEk);
                         iter.remove();
                     }
@@ -130,7 +135,10 @@ public class EvaluateService {
                     if (inputEks != null) {
                         for (Key inputEk : inputEks) {
                             log.info("2). inputEk: {}", inputEk);
-                            baseCurrency = inputEk.getSeriesData().getBaseCurrency();
+                            final SeriesDataEvent sd = inputEk.getSeriesData();
+                            if (sd != null) {
+                                baseCurrency = sd.getBaseCurrency();
+                            }
                             add(parameters, inputEk);
                         }
                     }
@@ -142,7 +150,7 @@ public class EvaluateService {
             final Object values = expressionUtils.evaluate(evaluationContext, expression, parameters, Object.class);
             BigDecimal newExposure = null;
             if (values == null) {
-                log.warn("Evaluation return: [null]");
+                log.warn("evaluate rule #{} [{}] [null]", ruleId, expression);
             }
             else if (values instanceof BigDecimal) {
                 newExposure = (BigDecimal) values;
@@ -162,7 +170,7 @@ public class EvaluateService {
                 for (Key ekValue : ekValues) {
                     SeriesDataEvent sd = ekValue.getSeriesData();
                     newExposure = sd.getExposure();
-                    break; // TODO:
+                    break;
                 }
             }
             else {
@@ -225,8 +233,8 @@ public class EvaluateService {
                 iter.remove();
                 return Arrays.asList(ek);
             }
-            //int d = StringUtils.getLevenshteinDistance(output.getName(), ek.getName());
-            int d = getDistance(output, ek);
+            int d = levenshtein.apply(output.getAlias(), ek.getAlias());
+            log.info("findBestMatch.getDistance={}:\n\toutput={},\n\tek={}", d, output, ek);
             if (distance < d) {
                 continue; // bad match
             }
@@ -253,31 +261,6 @@ public class EvaluateService {
             return result;
         }
         return null;
-    }
-
-    /**
-     * <p>Find the distance between two Strings.</p>
-     * @param ek1  the first String, must not be null
-     * @param ek2  the second String, must not be null
-     * @return result distance
-     */
-    private int getDistance(Key ek1, Key ek2) {
-        String[] ekTags1 = ek1.tagNames();
-        String[] ekTags2 = ek2.tagNames();
-        TagGroupEnum[] values = TagGroupEnum.values();
-        int d = values.length - 1;
-        for (TagGroupEnum value : values) {
-            int idx = value.getId() - 1; // 1 based
-            if (idx < 0) {
-                continue;
-            }
-            String t1 = ekTags1[idx];
-            String t2 = ekTags2[idx];
-            if (t1.equals(t2) || TagGroupEnum.WILDCARD_TAG.equals(t1) || TagGroupEnum.WILDCARD_TAG.equals(t2)) {
-                d--;
-            }
-        }
-        return d;
     }
 
     @SuppressWarnings("unused")

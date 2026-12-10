@@ -39,6 +39,7 @@ create table if not exists series_data_key (
   key_title varchar(255),
   key_type char(1) not null,
   currency_code char(3) not null,
+  key_alias varchar(512) not null default 'TBD',
   constraint series_data_key_fk1 foreign key (currency_code) references currency (currency_code),
   primary key (key_id)
 );

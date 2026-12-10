@@ -24,6 +24,7 @@
             <set>
                 <value>Key</value>
                 <value>Key.findByRuleId</value>
+                <value>Key.findByWildcard</value>
                 <value>RuleEvent</value>
                 <value>RuleInputEvent</value>
                 <value>SeriesDataEvent</value>

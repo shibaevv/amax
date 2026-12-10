@@ -9,6 +9,8 @@
     <class>au.com.totemsoft.amax.model.RuleEvent</class>
     <class>au.com.totemsoft.amax.model.RuleInputEvent</class>
     <class>au.com.totemsoft.amax.model.SeriesDataEvent</class>
+    <class>au.com.totemsoft.amax.model.Tag</class>
+    <class>au.com.totemsoft.amax.model.TagType</class>
 
     <!-- JPA 2.0 way to specify whether the entities and entity-related state of a persistence unit will be cached -->
     <exclude-unlisted-classes>true</exclude-unlisted-classes>
