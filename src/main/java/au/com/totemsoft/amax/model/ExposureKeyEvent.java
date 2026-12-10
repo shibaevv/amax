@@ -80,6 +80,7 @@ public class ExposureKeyEvent implements AbstractEvent<Long> {
     @Transient
     private List<ExposureKeyEvent> children;
 
+    @ToString.Exclude
     @JsonProperty
     @Transient
     private Context context;

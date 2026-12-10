@@ -26,16 +26,6 @@ SELECT * FROM (VALUES
   ('12', 'Agg Key 12', 'A', 'AUD')
 ) WHERE NOT EXISTS (SELECT 1 FROM series_data_key);
 
-/*
-#SUM( #INCL( #W1 ) )
-#SUM( #TMPL( #T1 ), #TMPL( #T2 ) )
-#MULT( #TMPL( #T1 ), 0.5 )
-#DIVD( #AVR( #TMPL( #T1 ), #MULT( #TMPL( #T2 ), -1 ) ), 0.01 )
-#AVR( #TMPL( #T1 ), #TMPL( #T2 ) )
-#WSTOF( 5, #INCL( #W1, #EXCL( #W2, #W3 ), #W4 ) )
-#WSTOF( 1, #TMPL( #T1 ), #TMPL( #T2 ), #TMPL( #T3 ), #TMPL( #T4 ), #TMPL( #T5 ), #TMPL( #T6 ), #TMPL( #T7 ), #TMPL( #T8 ), #TMPL( #T9 ), #TMPL( #T10 ) )
-#ITR( #TMPL( #T1 ), #SUM( #INCL( #W2 ) ) )
- */
 INSERT INTO amax_rule
   (expression)
 SELECT * FROM (VALUES

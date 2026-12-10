@@ -75,8 +75,8 @@ public class EvaluateService {
         //
         final Collection<RuleInputEvent> inputs = event.inputs(false);
         final Collection<RuleInputEvent> outputs = event.outputs(false);
-        log.trace("evaluation inputs: {}", inputs);
-        log.trace("evaluation outputs: {}", outputs);
+        log.info("evaluation inputs: {}", inputs);
+        log.info("evaluation outputs: {}", outputs);
         for (RuleInputEvent output : outputs) {
             final Long outputKeyId = output.getKeyId();
             ExposureKeyEvent outputEk = null;
@@ -129,7 +129,7 @@ public class EvaluateService {
                     List<ExposureKeyEvent> inputEks = findBestMatch(eks, input, outputEk);
                     if (inputEks != null) {
                         for (ExposureKeyEvent inputEk : inputEks) {
-                            //log.info("2). inputEk: {}", inputEk);
+                            log.info("2). inputEk: {}", inputEk);
                             baseCurrency = inputEk.getSeriesData().getBaseCurrency();
                             add(parameters, inputEk);
                         }
@@ -204,6 +204,7 @@ public class EvaluateService {
     }
 
     private List<ExposureKeyEvent> findBestMatch(List<ExposureKeyEvent> eks, RuleInputEvent input, ExposureKeyEvent output) {
+        log.info("findBestMatch:\n\teks={},\n\tinput={},\n\toutput={}", eks, input, output);
         final Long inputKeyId = input.getKeyId();
         // find best match input parameter(s)
         int distance = Integer.MAX_VALUE;

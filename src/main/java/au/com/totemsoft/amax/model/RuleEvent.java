@@ -53,6 +53,7 @@ public class RuleEvent implements AbstractEvent<Long> {
     @OneToMany(mappedBy = "ruleId", fetch = FetchType.EAGER)
     private List<RuleInputEvent> inputs;
 
+    @ToString.Exclude
     @JsonProperty
     @Transient
     private Context context;

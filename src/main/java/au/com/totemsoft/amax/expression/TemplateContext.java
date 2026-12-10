@@ -16,8 +16,10 @@ import au.com.totemsoft.amax.model.ExposureKeyEvent;
 import au.com.totemsoft.amax.model.ExposureKeyEvent.ExposureKeyEventComparator;
 import au.com.totemsoft.amax.model.SeriesDataEvent;
 import au.com.totemsoft.amax.model.TagGroupEnum;
+import lombok.extern.log4j.Log4j2;
 
 @Component
+@Log4j2
 public class TemplateContext {
 
     /**
@@ -89,6 +91,7 @@ public class TemplateContext {
     public static ExposureKeyEvent[] incl(final Object... arguments) {
         List<ExposureKeyEvent> result = new ArrayList<>();
         incl(result, arguments);
+        log.info("incl: {}", result);
         return result.toArray(new ExposureKeyEvent[0]);
     }
     private static void incl(List<ExposureKeyEvent> result, final Object... arguments) {
@@ -109,6 +112,7 @@ public class TemplateContext {
     }
     private static void inclExposureKeyEvent(List<ExposureKeyEvent> result, final ExposureKeyEvent... arguments) {
         for (ExposureKeyEvent argument : arguments) {
+            log.info("inclExposureKeyEvent: {}", argument);
             if (argument == null) {
                 continue;
             }

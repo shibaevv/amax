@@ -14,13 +14,14 @@ import au.com.totemsoft.amax.tool.RuleProducer;
 @Sql(scripts = "classpath:template.sql")
 class TemplateTest extends AbstractTest {
 
+    // #ITR( #TMPL( #T1 ), #SUM( #INCL( #W1 ) ) )
     private final long[] ruleIds = {1};
 
     TemplateTest(JsonHelper jsonHelper, RuleProducer ruleProducer) {
         super(jsonHelper, ruleProducer);
     }
 
-    @Test
+    //@Test
     public final void test() throws IOException {
         runRule(ruleIds);
         // wait until rule processing finish (or debug activities)

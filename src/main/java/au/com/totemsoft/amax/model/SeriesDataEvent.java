@@ -67,6 +67,7 @@ public class SeriesDataEvent implements AbstractEvent<Long> {
     @Column(name = "currency_code", nullable = false)
     private String currency;
 
+    @ToString.Exclude
     @JsonProperty
     @Transient
     private Context context;
