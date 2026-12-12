@@ -2,23 +2,15 @@ package au.com.totemsoft.amax.expression;
 
 import java.lang.reflect.Method;
 
+import au.com.totemsoft.amax.model.Key;
+import lombok.Data;
+import lombok.RequiredArgsConstructor;
+
+@Data
+@RequiredArgsConstructor
 public class FunctionArguments {
 
     private final Method function;
-    
-    private final Object[] arguments;
-
-    public FunctionArguments(Method function, Object[] arguments) {
-        this.function = function;
-        this.arguments = arguments;
-    }
-
-    public Method getFunction() {
-        return function;
-    }
-
-    public Object[] getArguments() {
-        return arguments;
-    }
+    private final Key[] arguments;
 
 }

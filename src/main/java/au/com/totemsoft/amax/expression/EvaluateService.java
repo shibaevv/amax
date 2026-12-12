@@ -14,7 +14,6 @@ import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.text.similarity.LevenshteinDistance;
 import org.springframework.expression.EvaluationContext;
-import org.springframework.expression.TypeConverter;
 import org.springframework.expression.spel.support.StandardEvaluationContext;
 import org.springframework.stereotype.Component;
 
@@ -32,38 +31,34 @@ import au.com.totemsoft.amax.tool.RuleDisruptor;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
-@RequiredArgsConstructor
 @Component
+@RequiredArgsConstructor
 @Log4j2
 public class EvaluateService {
-
-    private final LevenshteinDistance levenshtein = LevenshteinDistance.getDefaultInstance();
 
     private final ExpressionUtils expressionUtils;
 
     private final ObjectMapper objectMapper;
-    /** A type converter can convert values between different types encountered during expression evaluation. */
-    private final TypeConverter typeConverter;
 
     private final RuleDisruptor outputRuleDisruptor;
     private final RuleEventTranslator ruleEventTranslator;
 
-    private EvaluationContext getEvaluationContext(String expression) throws SecurityException {
-        StandardEvaluationContext context = expressionUtils.getEvaluationContext();
+    private EvaluationContext createEvaluationContext(String expression) throws SecurityException {
+        final StandardEvaluationContext context = expressionUtils.createEvaluationContext();
         //
-        context.setTypeConverter(typeConverter);
+        ExpressionUtils.registerFunction(context, TemplateContext.tmpl,  "tmpl");
+        ExpressionUtils.registerFunction(context, TemplateContext.bstof, "bstof");
+        ExpressionUtils.registerFunction(context, TemplateContext.wstof, "wstof");
+        ExpressionUtils.registerFunction(context, TemplateContext.excl,  "excl");
+        ExpressionUtils.registerFunction(context, TemplateContext.incl,  "incl");
         //
-        expressionUtils.registerFunction(context, TemplateContext.tmpl,  "tmpl");
-        expressionUtils.registerFunction(context, TemplateContext.bstof, "bstof");
-        expressionUtils.registerFunction(context, TemplateContext.wstof, "wstof");
-        expressionUtils.registerFunction(context, TemplateContext.excl,  "excl");
-        expressionUtils.registerFunction(context, TemplateContext.incl,  "incl");
-        //
-        expressionUtils.registerFunction(context, TemplateContext.itr,   "itr");
+        ExpressionUtils.registerFunction(context, IteratorContext.itr,   "itr");
         // replace function(s) from base context
-        boolean itr = StringUtils.startsWithIgnoreCase(expression, "#ITR(");
-        expressionUtils.registerFunction(context, itr ? TemplateContext.itrSum : ExpressionUtils.sum, "sum");
-        expressionUtils.registerFunction(context, itr ? TemplateContext.itrMultiply : ExpressionUtils.multiply, "multiply", "product", "mult");
+        if (StringUtils.startsWithIgnoreCase(expression, "#ITR(")) {
+            log.info("registerFunctions: itrSum, itrMultiply");
+            ExpressionUtils.registerFunction(context, IteratorContext.itrSum, "sum", "plus", "add");
+            ExpressionUtils.registerFunction(context, IteratorContext.itrMultiply, "multiply", "product", "mult");
+        }
         //
         return context;
     }
@@ -72,11 +67,11 @@ public class EvaluateService {
         final Context context = event.getContext();
         final long ruleId = context.getRuleId();
         final String expression = event.getExpression();
-        final EvaluationContext evaluationContext = getEvaluationContext(expression);
+        final EvaluationContext evaluationContext = createEvaluationContext(expression);
         log.info("evaluate rule #{} [{}] started ..", ruleId, expression);
-        //
-        final Collection<RuleInputEvent> inputs = event.inputs(false);
-        final Collection<RuleInputEvent> outputs = event.outputs(false);
+        // ALL inputs/outputs (including generated)
+        final Collection<RuleInputEvent> inputs = event.inputs(null);
+        final Collection<RuleInputEvent> outputs = event.outputs(null);
         log.info("evaluation inputs: {}", inputs);
         log.info("evaluation outputs: {}", outputs);
         for (RuleInputEvent output : outputs) {
@@ -216,17 +211,22 @@ public class EvaluateService {
         final Long inputKeyId = input.getKeyId();
         // find best match input parameter(s)
         int distance = Integer.MAX_VALUE;
-        List<Key> result = null;
+        final List<Key> result = new ArrayList<>();
+        final LevenshteinDistance levenshtein = LevenshteinDistance.getDefaultInstance();
         for (Iterator<Key> iter = eks.iterator(); iter.hasNext(); ) {
-            Key ek = iter.next();
+            final Key ek = iter.next();
             if (ek.isWildcard()) {
-                // recursive call for wildcard ???
+                // TODO: recursive call for wildcard ???
+                log.info("Wildcard: {}", ek);
+                //continue;
             }
             if (ek.isTemplate()) {
-                // TODO: ???
-                continue;
+                // TODO: recursive call for template ???
+                log.info("Template: {}", ek);
+                //continue;
             }
             if (!ek.isInput()) {
+                log.info("NOT AN INPUT KEY: {}", ek);
                 continue;
             }
             if (inputKeyId != null && inputKeyId.equals(ek.getId())) {
@@ -237,9 +237,6 @@ public class EvaluateService {
             log.info("findBestMatch.getDistance={}:\n\toutput={},\n\tek={}", d, output, ek);
             if (distance < d) {
                 continue; // bad match
-            }
-            if (result == null) {
-                result = new ArrayList<>();
             }
             if (distance > d) {
                 // new best match
@@ -258,9 +255,8 @@ public class EvaluateService {
             if (distance == 0) {
                 eks.removeAll(result); // exact match
             }
-            return result;
         }
-        return null;
+        return result;
     }
 
     @SuppressWarnings("unused")
@@ -278,6 +274,10 @@ public class EvaluateService {
                 parameters.put(key, inputEk);
             }
             else if (inputEk.isWildcard()) {
+                parameters.put(key, inputEk); // overwrite
+            }
+            else if (inputEk.isTemplate()) {
+                //TODO:
                 parameters.put(key, inputEk); // overwrite
             }
         }

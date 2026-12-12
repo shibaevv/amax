@@ -23,7 +23,7 @@ class RuleEventTest extends AbstractTest {
     }
 
     @Test
-    public final void test() throws IOException {
+    void test() throws IOException {
         runRule(ruleIds);
         //runRuleBatch(ruleIds);
         // wait until rule processing finish (or debug activities)

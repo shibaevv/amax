@@ -63,15 +63,15 @@ public class RuleEvent implements AbstractEvent<Long> {
     @Transient
     private Key key;
 
-    public Collection<RuleInputEvent> inputs(final boolean generated) {
+    public Collection<RuleInputEvent> inputs(final Boolean generated) {
         return inputs == null ? Collections.emptyList() : CollectionUtils.select(inputs, event ->
-            event.isInput() || (generated && event.isInputGenerated())
+            event.isInput() || (!Boolean.FALSE.equals(generated) && event.isInputGenerated())
         );
     }
 
-    public Collection<RuleInputEvent> outputs(final boolean generated) {
+    public Collection<RuleInputEvent> outputs(final Boolean generated) {
         return inputs == null ? Collections.emptyList() : CollectionUtils.select(inputs, event ->
-            event.isOutput() || (generated && event.isOutputGenerated())
+            event.isOutput() || (!Boolean.FALSE.equals(generated) && event.isOutputGenerated())
         );
     }
 

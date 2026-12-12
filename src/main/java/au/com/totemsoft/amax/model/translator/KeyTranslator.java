@@ -52,24 +52,11 @@ public class KeyTranslator extends AbstractEventTranslator<Key> {
                 // check for wildcard
                 // TODO: improve Key.children ???
                 if (event.isWildcard()) {
-                    //info(event, sequence, Optional.empty());
-                    final Context context = event.getContext();
-                    final Date date = context.getDate();
-                    final Integer paramType = event.getParamType();
-                    // pre-load caches
-                    // TODO: RefData [] and [?], eg W2=BANK.DERIVATIVES.[MKT_REGION__DIVISION__DRVS].EQU.MARKET.WEIGHTED_MARKET.P/V.[?]
-                    final List<Key> keys = cacheDao.findByWildcard(event, context);
-                    //log.info("cacheDao.findByWildcard({}) -> keys: {}", event, keys);
-                    for (Key key : keys) {
-                        if (key.getParamType() == null) {
-                            key.setParamType(paramType);
-                        }
-                        final SeriesDataEvent sd = seriesDataRepository.findByKeyIdAndDate(key.getId(), date)
-                            .orElse(null);
-                        //log.info("findByKeyIdAndDate({}, {}) -> {}", key.getId(), date, sd);
-                        key.setSeriesData(sd);
-                    }
-                    event.setChildren(keys);
+                    setChildren(event);
+                }
+                else if (event.isTemplate()) {
+                    // TODO: implement
+                    setChildren(event);
                 }
             }
             info(event, sequence, Optional.empty());
@@ -78,4 +65,24 @@ public class KeyTranslator extends AbstractEventTranslator<Key> {
         }
     }
 
+    private void setChildren(Key event) {
+        //info(event, sequence, Optional.empty());
+        final Context context = event.getContext();
+        final Date date = context.getDate();
+        final Integer paramType = event.getParamType();
+        // pre-load caches
+        // TODO: RefData [] and [?], eg W2=BANK.DERIVATIVES.[MKT_REGION__DIVISION__DRVS].EQU.MARKET.WEIGHTED_MARKET.P/V.[?]
+        final List<Key> keys = cacheDao.findByWildcard(event, context);
+        //log.info("cacheDao.findByWildcard({}) -> keys: {}", event, keys);
+        for (Key key : keys) {
+            if (key.getParamType() == null) {
+                key.setParamType(paramType);
+            }
+            final SeriesDataEvent sd = seriesDataRepository.findByKeyIdAndDate(key.getId(), date)
+                .orElse(null);
+            //log.info("findByKeyIdAndDate({}, {}) -> {}", key.getId(), date, sd);
+            key.setSeriesData(sd);
+        }
+        event.setChildren(keys);
+    }
 }

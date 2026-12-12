@@ -1,7 +1,6 @@
 package au.com.totemsoft.amax.expression;
 
 import java.lang.reflect.Method;
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Iterator;
@@ -11,11 +10,8 @@ import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.ArrayUtils;
 import org.springframework.stereotype.Component;
 
-import au.com.totemsoft.amax.ServiceException;
 import au.com.totemsoft.amax.model.Key;
 import au.com.totemsoft.amax.model.Key.KeyComparator;
-import au.com.totemsoft.amax.model.SeriesDataEvent;
-import au.com.totemsoft.amax.model.Tag;
 import lombok.extern.log4j.Log4j2;
 
 @Component
@@ -25,26 +21,20 @@ public class TemplateContext {
     /**
      * registering user defined functions
      */
-    public static final Method
+    static final Method
         tmpl,
         bstof, wstof,
-        incl, excl,
-        itr,
-        itrSum, itrMultiply
+        incl, excl
         ;
     static {
         try {
-            tmpl        = TemplateContext.class.getDeclaredMethod("tmpl",        Object[].class);
+            tmpl        = TemplateContext.class.getDeclaredMethod("tmpl",        Key[].class);
             //
-            bstof       = TemplateContext.class.getDeclaredMethod("bstof",       Integer.class, Object[].class);
-            wstof       = TemplateContext.class.getDeclaredMethod("wstof",       Integer.class, Object[].class);
+            bstof       = TemplateContext.class.getDeclaredMethod("bstof",       Integer.class, Key[].class);
+            wstof       = TemplateContext.class.getDeclaredMethod("wstof",       Integer.class, Key[].class);
             //
-            incl        = TemplateContext.class.getDeclaredMethod("incl",        Object[].class);
-            excl        = TemplateContext.class.getDeclaredMethod("excl",        Object[].class);
-            //
-            itr         = TemplateContext.class.getDeclaredMethod("itr",         Object[].class, FunctionArguments.class);
-            itrSum      = TemplateContext.class.getDeclaredMethod("itrSum",      Object[].class);
-            itrMultiply = TemplateContext.class.getDeclaredMethod("itrMultiply", Object[].class);
+            incl        = TemplateContext.class.getDeclaredMethod("incl",        Key[].class);
+            excl        = TemplateContext.class.getDeclaredMethod("excl",        Key[].class);
         }
         catch (NoSuchMethodException e) {
             throw new SecurityException(e.getMessage(), e);
@@ -56,7 +46,7 @@ public class TemplateContext {
      * @param arguments - eg {Key, Key[], Key}
      * @return
      */
-    public static Key[] tmpl(final Object... arguments) {
+    public static Key[] tmpl(final Key... arguments) {
         Key[] result = incl(arguments);
         return result;
     }
@@ -66,7 +56,7 @@ public class TemplateContext {
      * @param arguments - eg {Key, Key[], Key}
      * @return
      */
-    public static Key[] bstof(Integer order, final Object... arguments) {
+    public static Key[] bstof(Integer order, final Key... arguments) {
         Key[] result = incl(arguments);
         Arrays.sort(result, KeyComparator.getInstanceReverse());
         return ArrayUtils.subarray(result, 0, order);
@@ -77,7 +67,7 @@ public class TemplateContext {
      * @param arguments - eg {Key, Key[], Key}
      * @return
      */
-    public static Key[] wstof(Integer order, final Object... arguments) {
+    public static Key[] wstof(Integer order, final Key... arguments) {
         Key[] result = incl(arguments);
         Arrays.sort(result, KeyComparator.getInstance());
         return ArrayUtils.subarray(result, 0, order);
@@ -88,13 +78,14 @@ public class TemplateContext {
      * @param arguments - eg {Key, Key[], Key}
      * @return
      */
-    public static Key[] incl(final Object... arguments) {
+    public static Key[] incl(final Key... arguments) {
         List<Key> result = new ArrayList<>();
         incl(result, arguments);
-        log.info("incl({}): {}", arguments, result);
+        log.info("incl({}):\n\t{}", arguments, result);
         return result.toArray(new Key[0]);
     }
-    private static void incl(List<Key> result, final Object... arguments) {
+    static void incl(List<Key> result, final Object... arguments) {
+        log.info("incl::arguments={}", arguments);
         for (Object argument : arguments) {
             if (argument == null) {
                 continue;
@@ -116,7 +107,7 @@ public class TemplateContext {
             if (argument == null) {
                 continue;
             }
-            if (argument.isWildcard()) {
+            if (argument.isWildcard() || argument.isTemplate()) {
                 List<Key> children = argument.getChildren();
                 if (CollectionUtils.isNotEmpty(children)) {
                     for (Iterator<Key> iter = children.iterator(); iter.hasNext(); ) {
@@ -143,12 +134,12 @@ public class TemplateContext {
      * @param arguments - eg {Key, Key[], Key}
      * @return
      */
-    public static Key[] excl(final Object... arguments) {
+    public static Key[] excl(final Key... arguments) {
         List<Key> result = new ArrayList<>();
         excl(result, arguments);
         return result.toArray(new Key[0]);
     }
-    private static void excl(List<Key> result, final Object... arguments) {
+    private static void excl(List<Key> result, final Key... arguments) {
         for (Object argument : arguments) {
             if (argument == null) {
                 continue;
@@ -169,7 +160,7 @@ public class TemplateContext {
             if (argument == null) {
                 continue;
             }
-            if (argument.isWildcard()) {
+            if (argument.isWildcard() || argument.isTemplate()) {
                 List<Key> children = argument.getChildren();
                 if (CollectionUtils.isNotEmpty(children)) {
                     for (Iterator<Key> iter = children.iterator(); iter.hasNext(); ) {
@@ -187,91 +178,6 @@ public class TemplateContext {
                 result.add(argument);
             }
         }
-    }
-
-    /**
-     * #ITR( #TMPL( #T1 ), #SUM( #INCL( #W2 ) ) )
-     * @param arguments - eg {Key, Key[], Key}
-     * @param functionArguments - eg {Method, Key[]}
-     * @return
-     */
-    public static Object[] itr(final Object[] arguments, final FunctionArguments functionArguments) {
-        // find tagTypeId to iterate over
-        Key[] eks = incl(arguments);
-        log.info("keys={}", eks);
-        int idx = findWildcardTagIndex(eks);
-        List<String> tags = findWildcardTags(eks, idx);
-        //
-        Method f = functionArguments.getFunction();
-        List<Key> fArguments = new ArrayList<>();
-        incl(fArguments, functionArguments.getArguments());
-        //
-        List<Object> result = new ArrayList<>();
-        for (String tag : tags) {
-            Long outputKeyId = null;
-            List<Key> tagEks = new ArrayList<>();
-            for (Iterator<Key> iter = fArguments.iterator(); iter.hasNext(); ) {
-                Key ek = iter.next();
-                if (ek.containTag(idx, tag)) {
-                    outputKeyId = ek.getId();
-                    tagEks.add(ek);
-                    iter.remove();
-                }
-            }
-            try {
-                BigDecimal exposure = (BigDecimal) f.invoke(null, tagEks.toArray());
-                if (outputKeyId != null) {
-                    SeriesDataEvent outputSd = SeriesDataEvent.builder()
-                        .keyId(outputKeyId)
-                        //.date(outputEk.getContext().getDate())
-                        //.currency(outputEk.getCurrency())
-//                        .context(context)
-                        .build();
-                    outputSd.setExposure(exposure);
-                    result.add(outputSd);
-                }
-                else {
-                    result.add(exposure);
-                }
-            } catch (Exception e) {
-                throw new ServiceException(e);
-            }
-        }
-        return result.toArray();
-    }
-
-    public static Object itrSum(final Object... arguments) {
-        return new FunctionArguments(ExpressionUtils.sum, arguments);
-    }
-
-    public static Object itrMultiply(final Object... arguments) {
-        return new FunctionArguments(ExpressionUtils.multiply, arguments);
-    }
-
-    private static int findWildcardTagIndex(Key[] eks) {
-        for (Key ek : eks) {
-            if (ek.isWildcard()) {
-                int idx = 0;
-                for (String tagName : ek.tagNames()) {
-                    if (Tag.WILDCARD_TAG.equals(tagName)) {
-                        return idx;
-                    }
-                    idx++;
-                }
-                throw new ServiceException("No wildcard found in " + ek);
-            }
-        }
-        throw new ServiceException("No wildcard found in " + Arrays.asList(eks));
-    }
-
-    private static List<String> findWildcardTags(Key[] eks, int idx) {
-        List<String> result = new ArrayList<>();
-        for (Key ek : eks) {
-            if (!ek.isWildcard()) {
-                result.add(ek.tagNames()[idx]);
-            }
-        }
-        return result;
     }
 
 }

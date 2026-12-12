@@ -10,60 +10,62 @@ import org.springframework.expression.EvaluationContext;
 import org.springframework.expression.EvaluationException;
 import org.springframework.expression.ExpressionParser;
 import org.springframework.expression.ParseException;
+import org.springframework.expression.TypeConverter;
 import org.springframework.expression.spel.standard.SpelExpressionParser;
 import org.springframework.expression.spel.support.StandardEvaluationContext;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
 
-import au.com.totemsoft.amax.model.Pair;
 import lombok.RequiredArgsConstructor;
 
 @Component
-@Transactional(propagation = Propagation.NOT_SUPPORTED, readOnly = true)
 @RequiredArgsConstructor
 public class ExpressionUtils {
 
+    /**
+     * registering user defined functions
+     */
+    static final Method
+        percentMethod, absPercentMethod, absMoveMethod, absMovePercentMethod,
+        avg, divide, max, min, multiply, subtract, sum,
+        sqrt,
+        log, log10
+        ;
+    static {
+        try {
+            percentMethod        = StatUtils.class.getDeclaredMethod("percent", BigDecimal.class, BigDecimal.class);
+            absPercentMethod     = StatUtils.class.getDeclaredMethod("absPercent", BigDecimal.class, BigDecimal.class);
+            absMoveMethod        = StatUtils.class.getDeclaredMethod("absMove", BigDecimal.class, BigDecimal.class);
+            absMovePercentMethod = StatUtils.class.getDeclaredMethod("absMovePercent", BigDecimal.class, BigDecimal.class);
+            //
+            avg                  = StatUtils.class.getDeclaredMethod("avg", BigDecimal[].class);
+            divide               = StatUtils.class.getDeclaredMethod("divide", BigDecimal.class, BigDecimal.class);
+            max                  = StatUtils.class.getDeclaredMethod("max", BigDecimal[].class);
+            min                  = StatUtils.class.getDeclaredMethod("min", BigDecimal[].class);
+            multiply             = StatUtils.class.getDeclaredMethod("multiply", BigDecimal[].class);
+            subtract             = StatUtils.class.getDeclaredMethod("subtract", BigDecimal[].class);
+            sum                  = StatUtils.class.getDeclaredMethod("sum", BigDecimal[].class);
+            sqrt                 = StatUtils.class.getDeclaredMethod("sqrt", BigDecimal.class);
+            log                  = StatUtils.class.getDeclaredMethod("log", BigDecimal.class);
+            log10                = StatUtils.class.getDeclaredMethod("log10", BigDecimal.class);
+        }
+        catch (NoSuchMethodException e) {
+            throw new SecurityException(e.getMessage(), e);
+        }
+    }
+
     // to get access to any spring bean (that provides some calculation functions)
     private final BeanResolver beanResolver;
+    /** A type converter can convert values between different types encountered during expression evaluation. */
+    private final TypeConverter typeConverter;
 
     /** expressionParser */
     private final ExpressionParser expressionParser = new SpelExpressionParser();
 
-    public <T> T evaluate(final EvaluationContext context, String expression, Map<String, Object> parameters, Class<T> desiredResultType)
-        throws ParseException, EvaluationException {
-        for (Entry<String, Object> entry : parameters.entrySet()) {
-            context.setVariable(entry.getKey(), entry.getValue());
-        }
-        return expressionParser.parseExpression(expression).getValue(context, desiredResultType);
-    }
-
-    /**
-     * 
-     * @param expression
-     * @param parameter
-     * @param desiredResultType
-     * @return
-     * @throws ParseException an exception occurred during parsing
-     * @throws EvaluationException if there is a problem during evaluation
-     */
-    public <T> T evaluate(final EvaluationContext context, String expression, Pair<String, Object> parameter, Class<T> desiredResultType)
-        throws ParseException, EvaluationException {
-        context.setVariable(parameter.getKey(), parameter.getValue());
-        return expressionParser.parseExpression(expression).getValue(context, desiredResultType);
-    }
-
-    public void registerFunction(StandardEvaluationContext context, Method method, String... names) {
-        for (String name : names) {
-            context.registerFunction(name.toLowerCase(), method);
-            context.registerFunction(name.toUpperCase(), method);
-        }
-    }
-
-    public StandardEvaluationContext getEvaluationContext() throws SecurityException {
-        StandardEvaluationContext context = new StandardEvaluationContext();
+    StandardEvaluationContext createEvaluationContext() throws SecurityException {
+        final StandardEvaluationContext context = new StandardEvaluationContext();
         // lookup beans from an expression using the (@) symbol
         context.setBeanResolver(beanResolver);
+        context.setTypeConverter(typeConverter);
         // registering user defined functions
         registerFunction(context, percentMethod, "percent");
         registerFunction(context, absPercentMethod, "absPercent");
@@ -83,32 +85,19 @@ public class ExpressionUtils {
         return context;
     }
 
-    /**
-     * registering user defined functions
-     */
-    public static final Method percentMethod, absPercentMethod, absMoveMethod, absMovePercentMethod,
-        avg, divide, max, min, multiply, subtract, sum, sqrt, log, log10;
-    static {
-        try {
-            percentMethod = StatUtils.class.getDeclaredMethod("percent", BigDecimal.class, BigDecimal.class);
-            absPercentMethod = StatUtils.class.getDeclaredMethod("absPercent", BigDecimal.class, BigDecimal.class);
-            absMoveMethod = StatUtils.class.getDeclaredMethod("absMove", BigDecimal.class, BigDecimal.class);
-            absMovePercentMethod = StatUtils.class.getDeclaredMethod("absMovePercent", BigDecimal.class, BigDecimal.class);
-            //
-            avg = StatUtils.class.getDeclaredMethod("avg", BigDecimal[].class);
-            divide = StatUtils.class.getDeclaredMethod("divide", BigDecimal.class, BigDecimal.class);
-            max = StatUtils.class.getDeclaredMethod("max", BigDecimal[].class);
-            min = StatUtils.class.getDeclaredMethod("min", BigDecimal[].class);
-            multiply = StatUtils.class.getDeclaredMethod("multiply", BigDecimal[].class);
-            subtract = StatUtils.class.getDeclaredMethod("subtract", BigDecimal[].class);
-            sum = StatUtils.class.getDeclaredMethod("sum", BigDecimal[].class);
-            sqrt = StatUtils.class.getDeclaredMethod("sqrt", BigDecimal.class);
-            log = StatUtils.class.getDeclaredMethod("log", BigDecimal.class);
-            log10 = StatUtils.class.getDeclaredMethod("log10", BigDecimal.class);
+    static void registerFunction(StandardEvaluationContext context, Method method, String... names) {
+        for (String name : names) {
+            context.registerFunction(name.toLowerCase(), method);
+            context.registerFunction(name.toUpperCase(), method);
         }
-        catch (NoSuchMethodException e) {
-            throw new SecurityException(e.getMessage(), e);
+    }
+
+    public <T> T evaluate(final EvaluationContext context, String expression, Map<String, Object> parameters, Class<T> desiredResultType)
+        throws ParseException, EvaluationException {
+        for (Entry<String, Object> entry : parameters.entrySet()) {
+            context.setVariable(entry.getKey(), entry.getValue());
         }
+        return expressionParser.parseExpression(expression).getValue(context, desiredResultType);
     }
 
 }
