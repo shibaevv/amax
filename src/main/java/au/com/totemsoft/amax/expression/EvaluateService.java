@@ -52,9 +52,9 @@ public class EvaluateService {
         ExpressionUtils.registerFunction(context, TemplateContext.excl,  "excl");
         ExpressionUtils.registerFunction(context, TemplateContext.incl,  "incl");
         //
-        ExpressionUtils.registerFunction(context, IteratorContext.itr,   "itr");
         // replace function(s) from base context
         if (StringUtils.startsWithIgnoreCase(expression, "#ITR(")) {
+            ExpressionUtils.registerFunction(context, IteratorContext.itr,   "itr");
             log.info("registerFunctions: itrSum, itrMultiply");
             ExpressionUtils.registerFunction(context, IteratorContext.itrSum, "sum", "plus", "add");
             ExpressionUtils.registerFunction(context, IteratorContext.itrMultiply, "multiply", "product", "mult");
