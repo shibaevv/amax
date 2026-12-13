@@ -32,13 +32,13 @@ See [ruleEvent.sql](https://github.com/shibaevv/amax/blob/ee817f4475b30c0b983356
     sdk install java 11.0.31-tem
     sdk use java 11.0.31-tem
 
-    mvn -v
-    mvn clean install
-    mvn clean test -Dtest=au.com.totemsoft.amax.RuleEventTest
+    ./mvnw -v
+    ./mvnw clean install
+    ./mvnw clean test -Dtest=au.com.totemsoft.amax.RuleEventTest
 
-    mvn eclipse:clean eclipse:eclipse
-    mvn dependency:sources
-    mvn dependency:tree -DoutputFile=dependency.txt
+    ./mvnw eclipse:clean eclipse:eclipse
+    ./mvnw dependency:sources
+    ./mvnw dependency:tree -DoutputFile=dependency.txt
 
 </details>
 
