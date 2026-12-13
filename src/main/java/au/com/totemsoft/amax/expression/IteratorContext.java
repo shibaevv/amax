@@ -46,7 +46,6 @@ public class IteratorContext {
         // find tagTypeId to iterate over
         log.info("itr::functionArguments={}", functionArguments);
         Key[] eks = TemplateContext.incl(arguments);
-        log.info("itr::keys={}", eks);
         int idx = findWildcardTagIndex(eks);
         log.info("itr::idx={}", idx);
         List<String> tags = findWildcardTags(eks, idx);
@@ -105,7 +104,7 @@ public class IteratorContext {
                 .filter(k -> k.getSeriesData() != null)
                 .map(k -> k.getSeriesData().getExposure())
                 .toArray(BigDecimal[]::new);
-        log.info("itrSum::arguments={}", v);
+        log.info("itrSum::arguments={}", (Object[]) v);
         return new FunctionArguments(ExpressionUtils.sum, arguments);
     }
 
@@ -114,7 +113,7 @@ public class IteratorContext {
                 .filter(k -> k.getSeriesData() != null)
                 .map(k -> k.getSeriesData().getExposure())
                 .toArray(BigDecimal[]::new);
-        log.info("itrSum::arguments={}", v);
+        log.info("itrSum::arguments={}", (Object[]) v);
         return new FunctionArguments(ExpressionUtils.multiply, arguments);
     }
 

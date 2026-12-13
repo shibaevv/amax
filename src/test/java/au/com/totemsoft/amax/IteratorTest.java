@@ -2,6 +2,7 @@ package au.com.totemsoft.amax;
 
 import java.io.IOException;
 
+import org.junit.jupiter.api.Test;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.annotation.DirtiesContext.ClassMode;
 import org.springframework.test.context.jdbc.Sql;
@@ -27,7 +28,7 @@ class IteratorTest extends AbstractTest {
         super(jsonHelper, ruleProducer);
     }
 
-    //@Test
+    @Test
     void test() throws IOException {
         runRule(ruleIds);
         // wait until rule processing finish (or debug activities)

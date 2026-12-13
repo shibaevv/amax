@@ -190,51 +190,50 @@ public class EvaluateService {
         log.info("evaluate rule #{} [{}] completed.", ruleId, expression);
     }
 
-    private Key findMatch(List<Key> eks, RuleInputEvent input) {
+    private Key findMatch(List<Key> keys, RuleInputEvent input) {
         final Long inputKeyId = input.getKeyId();
-        for (Iterator<Key> iter = eks.iterator(); iter.hasNext(); ) {
-            Key inputEk = iter.next();
+        for (Iterator<Key> iter = keys.iterator(); iter.hasNext(); ) {
+            Key key = iter.next();
             // TODO: isWildcard, isTemplate ???
-            if (!inputEk.isInput()) {
+            if (!key.isInput()) {
+                log.warn("NOT AN INPUT KEY: {}", key);
                 continue;
             }
-            if (inputKeyId != null && inputKeyId.equals(inputEk.getId())) {
+            if (inputKeyId != null && inputKeyId.equals(key.getId())) {
                 iter.remove();
-                return inputEk;
+                return key;
             }
         }
         return null;
     }
 
-    private List<Key> findBestMatch(List<Key> eks, RuleInputEvent input, Key output) {
-        log.info("findBestMatch:\n\teks={},\n\tinput={},\n\toutput={}", eks, input, output);
+    private List<Key> findBestMatch(List<Key> keys, RuleInputEvent input, Key output) {
+        log.info("findBestMatch:\n\teks={},\n\tinput={},\n\toutput={}", keys, input, output);
         final Long inputKeyId = input.getKeyId();
         // find best match input parameter(s)
         int distance = Integer.MAX_VALUE;
         final List<Key> result = new ArrayList<>();
         final LevenshteinDistance levenshtein = LevenshteinDistance.getDefaultInstance();
-        for (Iterator<Key> iter = eks.iterator(); iter.hasNext(); ) {
-            final Key ek = iter.next();
-            if (ek.isWildcard()) {
+        for (Iterator<Key> iter = keys.iterator(); iter.hasNext(); ) {
+            final Key key = iter.next();
+            if (key.isWildcard()) {
                 // TODO: recursive call for wildcard ???
-                log.info("Wildcard: {}", ek);
-                //continue;
+                log.info("Wildcard: {}", key);
             }
-            if (ek.isTemplate()) {
+            if (key.isTemplate()) {
                 // TODO: recursive call for template ???
-                log.info("Template: {}", ek);
-                //continue;
+                log.info("Template: {}", key);
             }
-            if (!ek.isInput()) {
-                log.info("NOT AN INPUT KEY: {}", ek);
+            if (!key.isInput()) {
+                log.warn("NOT AN INPUT KEY: {}", key);
                 continue;
             }
-            if (inputKeyId != null && inputKeyId.equals(ek.getId())) {
+            if (inputKeyId != null && inputKeyId.equals(key.getId())) {
                 iter.remove();
-                return Arrays.asList(ek);
+                return Arrays.asList(key);
             }
-            int d = levenshtein.apply(output.getAlias(), ek.getAlias());
-            log.info("findBestMatch.getDistance={}:\n\toutput={},\n\tek={}", d, output, ek);
+            int d = levenshtein.apply(output.getAlias(), key.getAlias());
+            log.info("findBestMatch.getDistance={}:\n\toutput={},\n\tek={}", d, output, key);
             if (distance < d) {
                 continue; // bad match
             }
@@ -245,7 +244,7 @@ public class EvaluateService {
                     result.clear();
                 }
             }
-            result.add(ek);
+            result.add(key);
             //
             if (distance == 0) {
                 break; // exact match
@@ -253,7 +252,7 @@ public class EvaluateService {
         }
         if (CollectionUtils.isNotEmpty(result)) {
             if (distance == 0) {
-                eks.removeAll(result); // exact match
+                keys.removeAll(result); // exact match
             }
         }
         return result;

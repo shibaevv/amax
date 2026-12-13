@@ -84,20 +84,11 @@ public class TemplateContext {
         log.info("incl({}):\n\t{}", arguments, result);
         return result.toArray(new Key[0]);
     }
-    static void incl(List<Key> result, final Object... arguments) {
-        log.info("incl::arguments={}", arguments);
-        for (Object argument : arguments) {
-            if (argument == null) {
-                continue;
-            }
-            if (argument instanceof Key) {
-                inclKeyEvent(result, (Key) argument);
-            }
-            else if (argument instanceof Key[])  {
-                inclKeyEvent(result, (Key[]) argument);
-            }
-            else {
-                // TODO:
+    static void incl(List<Key> result, final Key... arguments) {
+        log.info("incl::arguments={}", (Object[]) arguments);
+        for (Key argument : arguments) {
+            if (argument != null) {
+                inclKeyEvent(result, argument);
             }
         }
     }

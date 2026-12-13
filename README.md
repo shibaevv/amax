@@ -39,6 +39,7 @@ See [ruleEvent.sql](https://github.com/shibaevv/amax/blob/ee817f4475b30c0b983356
     mvn eclipse:clean eclipse:eclipse
     mvn dependency:sources
     mvn dependency:tree -DoutputFile=dependency.txt
+
 </details>
 
 ## References
